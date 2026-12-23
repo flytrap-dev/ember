@@ -1,6 +1,7 @@
 pub mod catalog;
 pub mod library;
 pub mod models;
+pub mod neural;
 pub mod swap;
 
 use sha1::{Digest, Sha1};

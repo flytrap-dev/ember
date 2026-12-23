@@ -104,6 +104,13 @@ export interface GameModels {
   choices: ModelChoice[];
 }
 
+export interface NeuralStatus {
+  packReady: boolean;
+  installed: "no" | "ember" | "other";
+  blocked: string | null;
+  lastRun: "running" | "failed" | "dlssOff" | "noDlssCalls" | null;
+}
+
 export type GameTab = "launch" | "quality" | "upscalers" | "artwork";
 
 export type Route =

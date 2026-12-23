@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { Art, Game, GameModels, GameOptions, InstalledDll, LibraryEntry, QualityReport } from "./types";
+import type { Art, Game, GameModels, GameOptions, InstalledDll, LibraryEntry, NeuralStatus, QualityReport } from "./types";
 
 export const api = {
   listGames: () => invoke<Game[]>("list_games"),
@@ -30,6 +30,10 @@ export const api = {
   models: (id: string) => invoke<GameModels>("game_models", { id }),
   chooseModel: (id: string, fileName: string, preset: number | null) =>
     invoke<GameModels>("choose_model", { id, fileName, preset }),
+  neural: (id: string) => invoke<NeuralStatus>("neural_status", { id }),
+  importNeural: (id: string, source: string) => invoke<NeuralStatus>("import_neural", { id, source }),
+  installNeural: (id: string) => invoke<NeuralStatus>("install_neural", { id }),
+  removeNeural: (id: string) => invoke<NeuralStatus>("remove_neural", { id }),
   restartAsAdmin: () => invoke<void>("restart_as_admin"),
 };
 

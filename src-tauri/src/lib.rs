@@ -60,6 +60,10 @@ pub fn run() {
             commands::restore_dll,
             commands::game_models,
             commands::choose_model,
+            commands::neural_status,
+            commands::import_neural,
+            commands::install_neural,
+            commands::remove_neural,
             commands::restart_as_admin,
         ])
         .run(tauri::generate_context!())

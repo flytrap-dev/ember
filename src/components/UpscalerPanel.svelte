@@ -8,6 +8,7 @@
   import { crossesGenerations, describeVersion, groupDlls, type DllGroup } from "../lib/upscalers";
   import BrandIcon from "./BrandIcon.svelte";
   import Icon from "./Icon.svelte";
+  import NeuralPanel from "./NeuralPanel.svelte";
   import Select, { type SelectOption } from "./Select.svelte";
 
   let { game }: { game: Game } = $props();
@@ -121,6 +122,7 @@
   {#if game.antiCheat}
     <p class="notice"><Icon name="shield" size={20} />{game.name} uses {game.antiCheat}. Swapping DLLs in online games can get an account banned.</p>
   {/if}
+  {#if needsModels}<NeuralPanel {game} />{/if}
   <div class="panel">
     {#each groups as group, index (group.fileName)}
       {const entry = $derived(selected(group))}

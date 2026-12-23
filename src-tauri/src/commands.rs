@@ -4,6 +4,7 @@ use crate::model::Game;
 use crate::quality::{self, QualityReport};
 use crate::upscalers::library::{Library, LibraryEntry};
 use crate::upscalers::models::{self, ModelChoice};
+use crate::upscalers::neural::{self, Installed, LastRun};
 use crate::upscalers::swap::{self, InstalledDll};
 use crate::upscalers::catalog;
 use crate::winsys::shell_open;
@@ -329,6 +330,83 @@ pub fn choose_model(
     models::choose(&exe, &game.name, &file_name, preset)?;
     let choices = models::read(&exe)?;
     Ok(GameModels { exe, choices })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NeuralStatus {
+    pack_ready: bool,
+    installed: Installed,
+    blocked: Option<String>,
+    last_run: Option<LastRun>,
+}
+
+impl AppState {
+    fn neural_pack(&self) -> PathBuf {
+        self.data_dir.join("dlss5")
+    }
+
+    fn neural_folder(&self, game: &Game) -> Reply<PathBuf> {
+        let exe = model_exe(self, game)?;
+        exe.parent().map(Path::to_path_buf).ok_or_else(|| "The game folder was not found".into())
+    }
+
+    fn neural_block(&self, game: &Game, folder: &Path) -> Option<String> {
+        if let Some(anti_cheat) = &game.anti_cheat {
+            return Some(format!("Not available, because {anti_cheat} can ban you for these files"));
+        }
+        let ships_dlss = |dll: &InstalledDll| ["nvngx_dlss.dll", "nvngx_dlssd.dll"].contains(&dll.file_name.as_str());
+        if !self.dlls(game).iter().any(ships_dlss) {
+            return Some("Not available, because this game has no DLSS".into());
+        }
+        neural::conflict(folder).map(|name| format!("Another mod already uses {name}. Remove that mod first"))
+    }
+
+    fn neural_status(&self, game: &Game) -> Reply<NeuralStatus> {
+        let folder = self.neural_folder(game)?;
+        let installed = neural::installed(&folder);
+        Ok(NeuralStatus {
+            pack_ready: neural::pack_ready(&self.neural_pack()),
+            blocked: (installed == Installed::No).then(|| self.neural_block(game, &folder)).flatten(),
+            last_run: neural::last_run(&folder),
+            installed,
+        })
+    }
+}
+
+#[tauri::command(async)]
+pub fn neural_status(state: State<AppState>, id: String) -> Reply<NeuralStatus> {
+    state.neural_status(&state.game(&id)?)
+}
+
+#[tauri::command(async)]
+pub fn import_neural(state: State<AppState>, id: String, source: PathBuf) -> Reply<NeuralStatus> {
+    let game = state.game(&id)?;
+    let _guard = lock(&state.file_changes);
+    neural::import(&state.neural_pack(), &source)?;
+    state.neural_status(&game)
+}
+
+#[tauri::command(async)]
+pub fn install_neural(state: State<AppState>, id: String) -> Reply<NeuralStatus> {
+    let game = state.game(&id)?;
+    let _guard = lock(&state.file_changes);
+    running::ensure_closed(&game)?;
+    let folder = state.neural_folder(&game)?;
+    if let Some(reason) = state.neural_block(&game, &folder) {
+        return Err(reason);
+    }
+    neural::install(&state.neural_pack(), &folder)?;
+    state.neural_status(&game)
+}
+
+#[tauri::command(async)]
+pub fn remove_neural(state: State<AppState>, id: String) -> Reply<NeuralStatus> {
+    let game = state.game(&id)?;
+    let _guard = lock(&state.file_changes);
+    running::ensure_closed(&game)?;
+    neural::remove(&state.neural_folder(&game)?)?;
+    state.neural_status(&game)
 }
 
 #[tauri::command(async)]
