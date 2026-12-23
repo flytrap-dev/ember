@@ -1,0 +1,709 @@
+[
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.0",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_dx12.dll",
+"sha": "ddbef168a44d65f4f83e85fd2d79d929dc192d4d",
+"size": 6475480
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.1",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_dx12.dll",
+"sha": "f65e274bb53deb45a487f93e21df779948725eaa",
+"size": 6609624
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.2",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_dx12.dll",
+"sha": "437c1abf90838022329eb906055b6dd7245b3db5",
+"size": 6634192
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.3",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_dx12.dll",
+"sha": "5e381643e6cc04a1329d907133f87bd61e7491cf",
+"size": 6647504
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.4",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_dx12.dll",
+"sha": "9bd0fbbf687888cceafd8ffb4ec3c91d66939a26",
+"size": 6675664
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.0.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_framegeneration_dx12.dll",
+"sha": "c1375d709c3ae0ef0962488591ddda3c6c97f7b0",
+"size": 1090832
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.1.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_framegeneration_dx12.dll",
+"sha": "9251300bdaafc18cda88ffdcb2095490c0b80259",
+"size": 38245640
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.1.1",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_framegeneration_dx12.dll",
+"sha": "9251300bdaafc18cda88ffdcb2095490c0b80259",
+"size": 38245640
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.2.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_framegeneration_dx12.dll",
+"sha": "9af16737a5eb54a2e81de16514709d2b3824eab2",
+"size": 38246160
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.3.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_framegeneration_dx12.dll",
+"sha": "1a06b72761086cb5561f8984ce0dc6a24a370e9e",
+"size": 40085776
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.4.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_framegeneration_dx12.dll",
+"sha": "445674331676665f18b5acd1b3c8621629cb0e75",
+"size": 29679376
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.0.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_loader_dx12.dll",
+"sha": "c8328190d8cfe8e26c5affc8fe93a5e49847821e",
+"size": 24840
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.1.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_loader_dx12.dll",
+"sha": "650499e7ac4c33cc80642783ec8202406f1fe690",
+"size": 25864
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.1.1",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_loader_dx12.dll",
+"sha": "650499e7ac4c33cc80642783ec8202406f1fe690",
+"size": 25864
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.2.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_loader_dx12.dll",
+"sha": "62fc4835552c15089424cb63db0384d2a75c8e77",
+"size": 25864
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.3.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_loader_dx12.dll",
+"sha": "144916ba922c2a66149ad5cb1037a4f86d2b6491",
+"size": 26376
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.4.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_loader_dx12.dll",
+"sha": "f1afee09dd3bcded005c722b1e94befb3ee3f9e6",
+"size": 39184
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.0.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_upscaler_dx12.dll",
+"sha": "4bd446fd7b91f9f6072555b1907c7c49991c4160",
+"size": 13138192
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.1.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_upscaler_dx12.dll",
+"sha": "f8c7c6e854d754195c4f86b4c6007ef9a822fa76",
+"size": 22348552
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.1.1",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_upscaler_dx12.dll",
+"sha": "f8c7c6e854d754195c4f86b4c6007ef9a822fa76",
+"size": 22348552
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.2.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_upscaler_dx12.dll",
+"sha": "b513cb19666d496bd5f82ead01646cd461f2d69f",
+"size": 15605520
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.3.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_upscaler_dx12.dll",
+"sha": "199de3a500a1d153b7e73fa5ca0adbd2a4ac1229",
+"size": 28761864
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v2.4.0",
+"path": "Kits/FidelityFX/signedbin/amd_fidelityfx_upscaler_dx12.dll",
+"sha": "6d01d9f52c412fc336350f04e948eb1bee196a38",
+"size": 57664272
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.0",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_vk.dll",
+"sha": "715abb0aac7c4bcc5bea28ec9aa41777c6ebd0d9",
+"size": 9200344
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.1",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_vk.dll",
+"sha": "cafe118f81a9b69e60c56470779dbc5fc7b87df8",
+"size": 9262808
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.2",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_vk.dll",
+"sha": "78554668506347b5d76f493b239afb47c2ba4bf7",
+"size": 9277136
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.3",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_vk.dll",
+"sha": "f25dad87623af3d3b9718df42d0129562e42673e",
+"size": 9284304
+},
+{
+"repo": "GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+"tag": "v1.1.4",
+"path": "PrebuiltSignedDLL/amd_fidelityfx_vk.dll",
+"sha": "6efacc57a9ec40aa49067535df402e371730e996",
+"size": 9332432
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v2.2.1",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "5b0cb8ceface37574075ef35f5038d01328260e7",
+"size": 14448328
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v2.3.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "53d8f5d344af079e68e779bc4d62e5f7f8ffa549",
+"size": 14452936
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v2.3.1",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "212b37502812202100283c540894211215f93c71",
+"size": 14452944
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v2.3.2",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "212b37502812202100283c540894211215f93c71",
+"size": 14452944
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v2.3.3",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "d2d037c727f7b0ff69d5d71fe562641289952485",
+"size": 14804680
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v2.4.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "2f9701780a24b8df92fc63488439b387090842f0",
+"size": 14803656
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.1.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "83ffadeaefe6cb18506a5519e3f11af2bf74e9c6",
+"size": 36687416
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.1.0a",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "83ffadeaefe6cb18506a5519e3f11af2bf74e9c6",
+"size": 36687416
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.1.10",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "b756174bb41ec58fa2088bae012b17883a95e5b9",
+"size": 35385384
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.1.13",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "4ed648388950b8cf11b04a66f4ed5266022e9354",
+"size": 35400248
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.1.30",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "0bb88000b803b23daa1be2d369fdf311184d2cba",
+"size": 51717160
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.5.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "18d1ce6219aab40444ae4d4f30a78e77a12164bf",
+"size": 51716648
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.5.10",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "04a0e27dcff61a594ac2daf76cd9408701f61d7d",
+"size": 53689400
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.7.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "3dc14f47f0cdcbaa4c77b6eb08077a2df150c953",
+"size": 51255848
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.7.10",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "c69582586a4c526eb4205fb74caa86eb4348a543",
+"size": 51276856
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v3.7.20",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "59c36c2d33d2268053a8bf498813025c91646bc1",
+"size": 51281960
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.1.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "01cbc6bc4ff2eb256821fb2d401fd21cf1b365c8",
+"size": 48971808
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.2.1",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "f250adf48742271ca5a3239ede7e937f81e93a66",
+"size": 48972848
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.3.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "34de63ef654405a679febcb84fbed5b77d89e08b",
+"size": 49012256
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.4.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "45fa00d77012dfb5e183414c39cf5992cf51b18a",
+"size": 29981808
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.5.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "220fd1b9e522a279e9fcf11e0b03e8abd91cf58d",
+"size": 54778992
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.5.3",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "6004172e07e13663e8be56b44ec51a47ee77450c",
+"size": 54779504
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.6.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "043d5a271adb34f2e6315acf6d509bca5d04fe72",
+"size": 58830448
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.7.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "dc5f2058fe755d10765514b7a4a33b45e0702992",
+"size": 58977904
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.9.1",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "875981984f56e71b4fde6605484ef767dadf9910",
+"size": 58956912
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.9.16",
+"path": "lib/Windows_x86_64/rel/nvngx_dlss.dll",
+"sha": "23c4672e4a31ef303e8f98ff4f0d146bd1718ccf",
+"size": 58956912
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.1.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "f67fe2b1b30d5ccedeb72aa2e33b77249955c3d1",
+"size": 65631288
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.2.1",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "21d153d5cab52ecefa6c6c516835b92280e606df",
+"size": 72980024
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.3.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "55afa4052a394d765200d305be4cd359ead3977a",
+"size": 72997408
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.4.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "0939f3f602eea34c1c5b96a5a4b0587fd20d2774",
+"size": 28548208
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.5.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "2d9735499232bc29eee67720acc8eddeca8411a9",
+"size": 28590704
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.5.3",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "e81d7ff5aba186e69039ffae0548f7978d6a4881",
+"size": 28596848
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.6.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "1594e50ab51f0d8d00a5bd8d4b2e829a5faca06b",
+"size": 28593776
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.7.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "3b612763ecf162f26f05fc45bec85282e5fc49e1",
+"size": 40946800
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.9.1",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "a9c3c1cbe2ef1c78fd68db5a778d72382040e677",
+"size": 48343664
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.9.16",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+"sha": "36efb7890a7f5754935647c6b3510e21a096512f",
+"size": 48343664
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.4.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssg.dll",
+"sha": "7f2163efe18674d6465264ceb12536afc9b5a908",
+"size": 7509024
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.5.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssg.dll",
+"sha": "fadadfaac28829d7877124ef01c06b97b7e0ea99",
+"size": 7518320
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.5.3",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssg.dll",
+"sha": "9a13fcf679b90944c13a52e54947be0e003b29b4",
+"size": 7518320
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.6.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssg.dll",
+"sha": "b04a214d45b6092d4ebf3bd4551bce0cb4f43141",
+"size": 7499376
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.7.0",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssg.dll",
+"sha": "fbafdced456db1567d59dc1637dc127cc83c5f15",
+"size": 7519856
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.9.1",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssg.dll",
+"sha": "f43cac176a0fc8168d2baf5b7ec4eff63cd12975",
+"size": 7460976
+},
+{
+"repo": "NVIDIA/DLSS",
+"tag": "v310.9.16",
+"path": "lib/Windows_x86_64/rel/nvngx_dlssg.dll",
+"sha": "71b8070cdced79e8df3414060337c84d91e38422",
+"size": 7506544
+},
+{
+"repo": "intel/xess",
+"tag": "v2.0.1",
+"path": "bin/libxell.dll",
+"sha": "91eec994f818d83641bca2be05ca39b6afb67c5a",
+"size": 346984
+},
+{
+"repo": "intel/xess",
+"tag": "v2.1.0",
+"path": "bin/libxell.dll",
+"sha": "9d4841ebcce498d17ebc9f3aef9c25aac64d2fc3",
+"size": 359792
+},
+{
+"repo": "intel/xess",
+"tag": "v2.1.1",
+"path": "bin/libxell.dll",
+"sha": "bf1d64240d32e220a6cec78bde153becac4da421",
+"size": 360312
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.0",
+"path": "bin/libxell.dll",
+"sha": "ffb3eb44e707b8323d43c8a8c8e8a3d2509640d7",
+"size": 411504
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.1",
+"path": "bin/libxell.dll",
+"sha": "ffb3eb44e707b8323d43c8a8c8e8a3d2509640d7",
+"size": 411504
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.2",
+"path": "bin/libxell.dll",
+"sha": "c321c6c6cd148dc614e6a339a27976ce0874d2e7",
+"size": 415368
+},
+{
+"repo": "intel/xess",
+"tag": "v1.0.0",
+"path": "bin/libxess.dll",
+"sha": "348ed08a8ba7d47527d1dd2a73564fb4faecc1c8",
+"size": 9271976
+},
+{
+"repo": "intel/xess",
+"tag": "v1.0.1",
+"path": "bin/libxess.dll",
+"sha": "2631ab1f11101aa74f43ea4b5fef36170b7f1ea9",
+"size": 9272488
+},
+{
+"repo": "intel/xess",
+"tag": "v1.1.0",
+"path": "bin/libxess.dll",
+"sha": "7a2ab559e41581a055b2a89e06d6bf9115217c52",
+"size": 15275688
+},
+{
+"repo": "intel/xess",
+"tag": "v1.2.0",
+"path": "bin/libxess.dll",
+"sha": "956a9f1060a02d55b447b36f75bebc3d5229fc71",
+"size": 67777552
+},
+{
+"repo": "intel/xess",
+"tag": "v1.3.0",
+"path": "bin/libxess.dll",
+"sha": "64b284fd93f35772d6b82dd278031e758964731b",
+"size": 74108944
+},
+{
+"repo": "intel/xess",
+"tag": "v1.3.1",
+"path": "bin/libxess.dll",
+"sha": "50b9a94e0a739143cf0a369c6f5199682ea636cc",
+"size": 67095056
+},
+{
+"repo": "intel/xess",
+"tag": "v2.0.1",
+"path": "bin/libxess.dll",
+"sha": "9bd8b5d35d29c9986cf4f39a655e77662a37a4bf",
+"size": 77771112
+},
+{
+"repo": "intel/xess",
+"tag": "v2.1.0",
+"path": "bin/libxess.dll",
+"sha": "8583438c677f02891e10b6c4a6edd2a4d1ed5e5d",
+"size": 77788528
+},
+{
+"repo": "intel/xess",
+"tag": "v2.1.1",
+"path": "bin/libxess.dll",
+"sha": "548837c12b215d189884d54db0a480cd3bf2bfd1",
+"size": 77795704
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.0",
+"path": "bin/libxess.dll",
+"sha": "548837c12b215d189884d54db0a480cd3bf2bfd1",
+"size": 77795704
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.1",
+"path": "bin/libxess.dll",
+"sha": "548837c12b215d189884d54db0a480cd3bf2bfd1",
+"size": 77795704
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.2",
+"path": "bin/libxess.dll",
+"sha": "548837c12b215d189884d54db0a480cd3bf2bfd1",
+"size": 77795704
+},
+{
+"repo": "intel/xess",
+"tag": "v2.0.1",
+"path": "bin/libxess_dx11.dll",
+"sha": "837fbdc0c55730643cf4e6a94557640e8465a2ab",
+"size": 147816
+},
+{
+"repo": "intel/xess",
+"tag": "v2.1.0",
+"path": "bin/libxess_dx11.dll",
+"sha": "d8295639b3fdb4ce586138d8d640cb0ad59fa881",
+"size": 156024
+},
+{
+"repo": "intel/xess",
+"tag": "v2.1.1",
+"path": "bin/libxess_dx11.dll",
+"sha": "1e0247ba23a841ff514841ff963b72b636802a4e",
+"size": 156016
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.0",
+"path": "bin/libxess_dx11.dll",
+"sha": "1e0247ba23a841ff514841ff963b72b636802a4e",
+"size": 156016
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.1",
+"path": "bin/libxess_dx11.dll",
+"sha": "1e0247ba23a841ff514841ff963b72b636802a4e",
+"size": 156016
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.2",
+"path": "bin/libxess_dx11.dll",
+"sha": "1e0247ba23a841ff514841ff963b72b636802a4e",
+"size": 156016
+},
+{
+"repo": "intel/xess",
+"tag": "v2.0.1",
+"path": "bin/libxess_fg.dll",
+"sha": "0cf19599ffe001f6bf715d9a168bcd99031cf147",
+"size": 45557608
+},
+{
+"repo": "intel/xess",
+"tag": "v2.1.0",
+"path": "bin/libxess_fg.dll",
+"sha": "1ac4671154e264437c8a1ab954a294111d7dc2fa",
+"size": 45541752
+},
+{
+"repo": "intel/xess",
+"tag": "v2.1.1",
+"path": "bin/libxess_fg.dll",
+"sha": "8f1e50d7f01591a404bb54d68f52cc10b8a2cd48",
+"size": 47119216
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.0",
+"path": "bin/libxess_fg.dll",
+"sha": "2f1f08ba29a9c7c5d5c480fda403fa9c7d653508",
+"size": 22955384
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.1",
+"path": "bin/libxess_fg.dll",
+"sha": "57a5da469d79e8dceea6af01961030219d391cdf",
+"size": 22957432
+},
+{
+"repo": "intel/xess",
+"tag": "v3.0.2",
+"path": "bin/libxess_fg.dll",
+"sha": "57a5da469d79e8dceea6af01961030219d391cdf",
+"size": 22957432
+}
+]

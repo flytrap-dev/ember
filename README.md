@@ -1,0 +1,29 @@
+# Ember
+
+A Windows game launcher built with Tauri 2, Rust and Svelte. It finds installed games from Steam, Epic Games, GOG, Ubisoft Connect, EA app, Xbox, Riot, Battle.net and Rockstar, plus any game you add by hand.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm install` | Install dependencies |
+| `npm run app` | Run in development |
+| `npm run app:build` | Build `src-tauri/target/release/ember-launcher.exe` and the installer |
+| `npm test` | Rust tests |
+| `npm run check` | Type check the interface |
+
+`cargo test -- --ignored --nocapture` in `src-tauri` also lists the games on this PC and tests real DLL downloads.
+
+## How swapping works
+
+- DLLs come from the tagged releases of `NVIDIA/DLSS`, `GPUOpen-LibrariesAndSDKs/FidelityFX-SDK` and `intel/xess`. `src-tauri/data/catalog.json` lists each file with its git hash and size.
+- A file is used only if its hash matches and it carries a valid signature from the right vendor.
+- The original stays beside the game's DLL as `*.ember-original`. If a game update replaces the DLL, the old backup is never restored over it.
+- Games with anti-cheat need confirmation before every swap.
+
+## Where things live
+
+- `src-tauri/src/stores`: one scanner per store
+- `src-tauri/src/upscalers`: catalogue, downloads, swapping
+- `src-tauri/src/quality.rs`: quality presets for Unreal Engine games and Counter-Strike 2
+- `src/views`, `src/components`: interface

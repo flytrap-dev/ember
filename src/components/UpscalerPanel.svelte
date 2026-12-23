@@ -1,0 +1,163 @@
+<script lang="ts">
+  import { api } from "../lib/api";
+  import { formatSize } from "../lib/format";
+  import { app, attempt, confirmDialog, download, toast } from "../lib/state.svelte";
+  import type { Game, LibraryEntry } from "../lib/types";
+  import { crossesGenerations, describeVersion, groupDlls, type DllGroup } from "../lib/upscalers";
+  import BrandIcon from "./BrandIcon.svelte";
+  import Icon from "./Icon.svelte";
+
+  let { game }: { game: Game } = $props();
+
+  let chosen = $state<Record<string, string>>({});
+  let working = $state<string | null>(null);
+
+  const groups = $derived(groupDlls(app.dlls[game.id] ?? [], app.library));
+  const updatable = $derived(groups.filter((group) => group.status === "outdated" && !crossesGenerations(group)));
+
+  const statusText: Record<DllGroup["status"], string> = {
+    latest: "Latest",
+    outdated: "Update available",
+    unknown: "Not in catalogue",
+    blocked: "DLSS 1, cannot swap",
+  };
+
+  function selected(group: DllGroup): LibraryEntry | undefined {
+    const suggestsLatest = group.status === "outdated" && !crossesGenerations(group);
+    const installed = suggestsLatest ? group.latest?.sha : group.files[0]?.sha;
+    const sha = chosen[group.fileName] ?? installed;
+    return group.versions.find((entry) => entry.sha === sha) ?? group.latest;
+  }
+
+  const isInstalled = (group: DllGroup, entry: LibraryEntry | undefined) =>
+    group.files.every((file) => file.sha === entry?.sha);
+
+  function acceptRisk(): Promise<boolean> {
+    if (!game.antiCheat) return Promise.resolve(true);
+    return confirmDialog(
+      `${game.name} uses anti-cheat`,
+      `${game.antiCheat} may treat a replaced DLL as tampering. The game could refuse to start, and an online ban is possible. Only continue if you accept that risk.`,
+      "Swap anyway",
+    );
+  }
+
+  async function swap(changes: { group: DllGroup; entry: LibraryEntry }[]) {
+    if (working || !(await acceptRisk())) return;
+    let count = 0;
+    for (const { group, entry } of changes) {
+      working = group.fileName;
+      if (!(await download(entry))) break;
+      const dlls = await attempt(() => api.swapDll(game.id, group.fileName, entry.sha, true));
+      if (!dlls) break;
+      app.dlls[game.id] = dlls;
+      delete chosen[group.fileName];
+      count++;
+    }
+    working = null;
+    if (count) toast(count === 1 ? "DLL swapped. The original is saved" : `${count} DLLs swapped. The originals are saved`);
+  }
+
+  async function restore(group: DllGroup) {
+    working = group.fileName;
+    const dlls = await attempt(() => api.restoreDll(game.id, group.fileName));
+    if (dlls) {
+      app.dlls[game.id] = dlls;
+      delete chosen[group.fileName];
+      toast("Original DLL restored");
+    }
+    working = null;
+  }
+</script>
+
+{#if !app.dllsLoaded}
+  <p class="empty">Checking the game files</p>
+{:else if !groups.length}
+  <p class="panel empty">This game does not ship any DLSS, FSR or XeSS files that can be swapped.</p>
+{:else}
+  {#if game.antiCheat}
+    <p class="notice"><Icon name="shield" size={20} />{game.name} uses {game.antiCheat}. Swapping DLLs in online games can get an account banned.</p>
+  {/if}
+  <div class="panel">
+    {#each groups as group (group.fileName)}
+      {const entry = $derived(selected(group))}
+      {const progress = $derived(entry ? app.downloads[entry.sha] : undefined)}
+      <div class="dll">
+        <span class="vendor {group.vendor}"><BrandIcon name={group.vendor} size={22} /></span>
+        <div class="about">
+          <strong>{group.label}</strong>
+          <span title={group.files.map((file) => file.relative).join("\n")}>
+            {[...new Set(group.files.map(describeVersion))].join(", ")}
+            {#if group.files.length > 1}in {group.files.length} places{/if}
+            {#if group.swapped}, was {group.files.find((file) => file.swapped)?.originalVersion ?? "unknown"}{/if}
+          </span>
+        </div>
+        <span class="status {group.status}">{statusText[group.status]}</span>
+        <select
+          class="input"
+          aria-label={`Version of ${group.label}`}
+          value={entry?.sha}
+          disabled={!!working || group.status === "blocked"}
+          onchange={(event) => (chosen[group.fileName] = event.currentTarget.value)}
+        >
+          {#each group.versions as version (version.sha)}
+            <option value={version.sha}>
+              {version.version}{version.sha === group.latest?.sha ? " (latest)" : ""}{version.imported ? " (imported)" : ""}{version.downloaded ? "" : `, ${formatSize(version.size)}`}
+            </option>
+          {/each}
+        </select>
+        <div class="buttons">
+          {#if group.swapped}
+            <button class="button square" title="Restore original" aria-label={`Restore original ${group.label}`} disabled={!!working} onclick={() => restore(group)}>
+              <Icon name="undo" size={17} />
+            </button>
+          {/if}
+          <button
+            class="button swap"
+            disabled={!!working || !entry || group.status === "blocked" || isInstalled(group, entry)}
+            onclick={() => entry && swap([{ group, entry }])}
+          >
+            {#if progress !== undefined}{Math.round(progress * 100)}%
+            {:else if working === group.fileName}Working
+            {:else if isInstalled(group, entry)}Installed
+            {:else}Swap{/if}
+          </button>
+        </div>
+      </div>
+      {#if crossesGenerations(group) && group.status === "outdated"}
+        <p class="hint note">This game was built for an older Frame Generation. Version 310 may not start, so the update button below skips it.</p>
+      {/if}
+    {/each}
+  </div>
+  <div class="footer">
+    <p class="hint">Files come from the official NVIDIA, AMD and Intel repositories and are signature checked. If a game will not start, restore the original.</p>
+    <button
+      class="button primary"
+      disabled={!!working || !updatable.length}
+      onclick={() => swap(updatable.flatMap((group) => (group.latest ? [{ group, entry: group.latest }] : [])))}
+    >
+      {updatable.length ? `Update ${updatable.length} ${updatable.length === 1 ? "file" : "files"}` : "Nothing to update"}
+    </button>
+  </div>
+{/if}
+
+<style>
+  .notice { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; padding: 12px 16px; border-radius: var(--radius); background: rgb(255 191 94 / 0.1); color: var(--warn); }
+  .panel { padding: 4px 20px; }
+  .panel.empty { padding: 60px 20px; }
+  .dll { display: grid; grid-template-columns: 26px minmax(0, 1fr) 132px 210px 136px; align-items: center; gap: 16px; padding: 14px 0; }
+  .dll:not(:first-child) { border-top: 1px solid var(--line); }
+  .vendor.nvidia { color: #7cbd1e; }
+  .vendor.amd { color: #f0584e; }
+  .vendor.intel { color: #4aa8ee; }
+  .vendor { display: grid; }
+  .about { display: grid; gap: 2px; }
+  .about strong { font-weight: 500; }
+  .about span { color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status { font-size: 13.5px; color: var(--muted); }
+  .status.latest { color: var(--good); }
+  .status.outdated { color: var(--warn); }
+  .buttons { display: flex; justify-content: flex-end; gap: 8px; }
+  .swap { width: 92px; padding: 0; }
+  .note { padding: 0 0 14px 42px; margin-top: -4px; }
+  .footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 14px; }
+</style>
