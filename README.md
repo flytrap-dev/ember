@@ -9,6 +9,8 @@ A Windows game launcher built with Tauri 2, Rust and Svelte. It finds installed 
 | `npm install` | Install dependencies |
 | `npm run app` | Run in development |
 | `npm run app:build` | Build `src-tauri/target/release/ember-launcher.exe` and the installer |
+| `npm run site` | Preview the download page in `site` |
+| `npm run site:build` | Build the download page and copy in the latest installer. Run `npm run app:build` first |
 | `npm test` | Rust tests |
 | `npm run check` | Type check the interface |
 

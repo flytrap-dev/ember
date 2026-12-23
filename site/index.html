@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ember: one launcher for your PC games</title>
+    <meta name="description" content="Ember puts your installed PC games in one library and updates the DLSS, FSR and XeSS files inside them. Download for Windows." />
+    <meta name="theme-color" content="#ff6a2b" />
+    <meta property="og:title" content="Ember: one launcher for your PC games" />
+    <meta property="og:description" content="Your installed games in one library, with the DLSS version you choose." />
+    <link rel="icon" href="./icon.png" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="hero">
+      <nav class="bar" aria-label="Main">
+        <a class="brand" href="#top" id="top">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M34 4c2 10 16 16 16 32 0 11-8 20-18 20S13 48 13 37c0-8 4-13 8-17 1 5 2 8 6 9-1-10 1-18 7-25z" fill="currentColor" />
+            <path d="M28 29v17l15-8.5z" fill="#ff6a2b" />
+          </svg>
+          Ember
+        </a>
+        <div class="links">
+          <a href="#swap">DLSS</a>
+          <a href="#tour">Tour</a>
+          <a href="#questions">Questions</a>
+        </div>
+      </nav>
+
+      <div class="pitch">
+        <h1><span>Every game you own.</span> <span>The DLSS you choose.</span></h1>
+        <div class="offer">
+          <p>Ember collects the games installed on your PC into one library, then updates the DLSS, FSR and XeSS files inside them.</p>
+          <div class="get">
+            <a class="download dark" href="./download/Ember-setup.exe" download><i data-icon="download"></i>Download for Windows</a>
+            <small data-platform>Version %VERSION%, %SIZE%, 64-bit</small>
+          </div>
+        </div>
+      </div>
+
+      <figure class="window">
+        <img src="./shots/library.webp" srcset="./shots/library-small.webp 1200w, ./shots/library.webp 2560w" sizes="(max-width: 1200px) 94vw, 1120px" width="2560" height="1600" alt="Ember's library, showing covers for ten games from Steam, Epic Games, Ubisoft Connect and Riot" fetchpriority="high" />
+      </figure>
+    </header>
+
+    <main id="main">
+      <section class="stores" aria-labelledby="stores-title">
+        <h2 id="stores-title">Nine stores, and no signing in</h2>
+        <ul>
+          <li><i data-icon="steam"></i>Steam</li>
+          <li><i data-icon="epic"></i>Epic Games</li>
+          <li><i data-icon="ea"></i>EA app</li>
+          <li><i data-icon="ubisoft"></i>Ubisoft Connect</li>
+          <li><i data-icon="gog"></i>GOG</li>
+          <li><i data-icon="xbox"></i>Xbox</li>
+          <li><i data-icon="riot"></i>Riot</li>
+          <li><i data-icon="battlenet"></i>Battle.net</li>
+          <li><i data-icon="rockstar"></i>Rockstar</li>
+          <li class="own"><i data-icon="plus"></i>Any game you add</li>
+        </ul>
+      </section>
+
+      <section class="swap" id="swap" data-swapped="false" aria-labelledby="swap-title">
+        <h2 id="swap-title">Games keep the DLSS they shipped with. Try changing it.</h2>
+        <p class="file">nvngx_dlss.dll</p>
+        <div class="version" aria-hidden="true">
+          <span class="old" data-text="3.7.20"></span>
+          <span class="new" data-text="310.9.16"></span>
+        </div>
+        <p class="when" role="status" data-when>Version 3.7.20, released September 2024</p>
+        <button class="action" type="button" data-swap>Swap</button>
+        <dl>
+          <div><dt>Official files</dt><dd>Downloaded from the NVIDIA, AMD and Intel repositories.</dd></div>
+          <div><dt>Checked twice</dt><dd>A file is used only if its hash matches and the vendor's signature is valid.</dd></div>
+          <div><dt>One click back</dt><dd>The original stays beside the new file until you restore it.</dd></div>
+        </dl>
+      </section>
+
+      <section class="tour" id="tour" aria-labelledby="tour-title">
+        <h2 id="tour-title">Set up each game once</h2>
+        <div class="tabs" role="tablist" aria-label="Parts of Ember">
+          <button role="tab" id="tab-dlss" aria-controls="view" aria-selected="true" data-shot="dlss" data-alt="Fortnite in Ember with its DLSS files, version menus and AI model menus" data-text="Pick a version for each file, then the AI model it runs. Presets K, L and M cover DLSS 4 and 4.5.">DLSS, FSR, XeSS</button>
+          <button role="tab" id="tab-quality" aria-controls="view" aria-selected="false" tabindex="-1" data-shot="quality" data-alt="Four quality presets above individual settings for textures, shadows and view distance" data-text="Go from Performance to Ultra in one click, or set each option yourself. Works with many Unreal Engine games and Counter-Strike 2.">Quality</button>
+          <button role="tab" id="tab-launch" aria-controls="view" aria-selected="false" tabindex="-1" data-shot="launch" data-alt="Launch options with a choice between the store and the game file, and a field for arguments" data-text="Add arguments and environment variables, or skip the store and start the game file directly.">Launch options</button>
+          <button role="tab" id="tab-swapper" aria-controls="view" aria-selected="false" tabindex="-1" data-shot="swapper" data-alt="The DLSS swapper page listing every game with its installed versions and available updates" data-text="See which games are behind, and download or remove versions, all from one page.">All games</button>
+        </div>
+        <div id="view" role="tabpanel" aria-labelledby="tab-dlss">
+          <p data-caption>Pick a version for each file, then the AI model it runs. Presets K, L and M cover DLSS 4 and 4.5.</p>
+          <img data-view src="./shots/dlss.webp" srcset="./shots/dlss-small.webp 1200w, ./shots/dlss.webp 2560w" sizes="(max-width: 1200px) 94vw, 1120px" width="2560" height="1600" loading="lazy" alt="Fortnite in Ember with its DLSS files, version menus and AI model menus" />
+        </div>
+      </section>
+
+      <section class="questions" id="questions" aria-labelledby="questions-title">
+        <h2 id="questions-title">Before you download</h2>
+        <div>
+          <details>
+            <summary>Can swapping DLSS get me banned?</summary>
+            <p>In online games with anti-cheat, yes, it can. Ember shows a warning and asks you to confirm before it swaps a file in one of those games. The safest choice is to swap only in single-player games.</p>
+          </details>
+          <details>
+            <summary>Why does Windows warn me about the installer?</summary>
+            <p>Ember is new and its installer is not code signed yet, so SmartScreen does not recognise it. Compare your download with this SHA-256 before you run it:</p>
+            <code>%SHA256%</code>
+          </details>
+          <details>
+            <summary>Which graphics card do I need?</summary>
+            <p>DLSS and its AI models need an NVIDIA GeForce RTX card. The library, launch options, quality presets, and FSR and XeSS swaps do not.</p>
+          </details>
+          <details>
+            <summary>Does it work with DLSS 5?</summary>
+            <p>Ember can add DLSS 5 Neural Rendering to a game if you already have the files. They are community mods that NVIDIA has not signed, so Ember does not include them and blocks them in games where it finds anti-cheat.</p>
+          </details>
+          <details>
+            <summary>What does Ember send online?</summary>
+            <p>It asks Steam's public store for artwork and descriptions, which includes searching for the names of your games from other stores. Epic artwork comes from Epic, and DLSS, FSR and XeSS files come from GitHub.</p>
+          </details>
+          <details>
+            <summary>How do I undo everything?</summary>
+            <p>Restore the original files on each game's page before you uninstall Ember. Uninstalling removes the app, but does not change your games back.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="last">
+        <p class="call">Put it on your PC.</p>
+        <a class="download dark" href="./download/Ember-setup.exe" download><i data-icon="download"></i>Download for Windows</a>
+      </div>
+      <p class="legal">Ember is not affiliated with NVIDIA, AMD, Intel or any game store or publisher. Game artwork and trademarks belong to their owners.</p>
+    </footer>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
