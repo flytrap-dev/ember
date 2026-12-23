@@ -6,17 +6,19 @@
   import BrandIcon from "./BrandIcon.svelte";
   import Icon from "./Icon.svelte";
 
-  let { game, wide = false }: { game: Game; wide?: boolean } = $props();
+  let { game, wide = false, index = 0 }: { game: Game; wide?: boolean; index?: number } = $props();
+  let element: HTMLElement;
 
   const art = $derived(app.art[game.id]);
   const picture = $derived(fileUrl(wide ? (art?.hero ?? art?.header) : art?.cover, app.artRevision));
   const logo = $derived(wide ? fileUrl(art?.logo) : null);
   const icon = $derived(fileUrl(art?.icon));
   const running = $derived(app.running.includes(game.id));
+  const starting = $derived(app.launching === game.id && !running);
 </script>
 
-<article class={["cover", { wide }]}>
-  <button class="open" onclick={() => openGame(game.id)} aria-label={`Open ${game.name}`}>
+<article bind:this={element} class={["cover rise", { wide, skeleton: !art }]} style:--i={index}>
+  <button class="open" onclick={() => openGame(game.id, "launch", element)} aria-label={`Open ${game.name}`}>
     {#if picture}
       <img class="picture" src={picture} alt="" draggable="false" />
     {:else if art}
@@ -37,9 +39,9 @@
   <div class="bar">
     <span class="name">
       <BrandIcon name={game.store} size={14} />
-      <span title={`${game.name}, ${storeNames[game.store]}`}>{running ? "Running" : game.name}</span>
+      <span title={`${game.name}, ${storeNames[game.store]}`}>{running ? "Running" : starting ? "Starting" : game.name}</span>
     </span>
-    <button class="go" onclick={() => play(game)} disabled={running} aria-label={`Play ${game.name}`}>
+    <button class="go" onclick={() => play(game)} disabled={running || starting} aria-label={`Play ${game.name}`}>
       <Icon name="play" size={14} />
     </button>
   </div>
@@ -53,11 +55,14 @@
     border-radius: var(--radius);
     background: var(--surface);
     isolation: isolate;
+    transition: translate var(--base) var(--ease-out), box-shadow var(--base);
   }
+  .cover:hover { translate: 0 calc(var(--travel) / -3); box-shadow: 0 14px 30px rgb(0 0 0 / 0.45); }
+  .cover:active { translate: 0 0; transition-duration: 0.08s; }
   .cover.wide { aspect-ratio: auto; }
   .open { position: absolute; inset: 0; width: 100%; display: block; }
-  .picture { width: 100%; height: 100%; object-fit: cover; transition: scale 0.35s ease; }
-  .cover:hover .picture { scale: 1.04; }
+  .picture { width: 100%; height: 100%; object-fit: cover; animation: fade var(--base); transition: scale var(--slow) var(--ease-out); }
+  .cover:hover .picture { scale: var(--zoomed); }
   .cover:has(.open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .logo {
     position: absolute;
@@ -92,9 +97,10 @@
     background: linear-gradient(transparent, rgb(6 8 11 / 0.92));
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.18s;
+    translate: 0 var(--travel);
+    transition: opacity var(--quick), translate var(--base) var(--ease-out);
   }
-  .cover:hover .bar, .cover:focus-within .bar { opacity: 1; }
+  .cover:hover .bar, .cover:focus-within .bar { opacity: 1; translate: 0 0; }
   .name { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; }
   .name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .go {
@@ -107,7 +113,9 @@
     place-items: center;
     background: var(--accent);
     color: #1b0a02;
+    transition: background var(--quick), scale var(--base) var(--ease-spring);
   }
+  .go:active { scale: 0.88; }
   .go:hover { background: var(--accent-bright); }
   .go:disabled { background: var(--raised); color: var(--muted); }
 </style>

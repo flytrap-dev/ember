@@ -1,9 +1,12 @@
 import { listen } from "@tauri-apps/api/event";
 import { api } from "./api";
+import { morph } from "./motion.svelte";
 import type { Art, Game, GameOptions, GameTab, InstalledDll, LibraryEntry, Route } from "./types";
 
 const ART_WORKERS = 4;
 const RUNNING_POLL_MS = 5000;
+const LAUNCH_POLL_MS = 1000;
+const LAUNCH_TIMEOUT_MS = 20000;
 
 interface Toast {
   id: number;
@@ -37,6 +40,7 @@ export const app = $state({
   art: {} as Record<string, Art>,
   artRevision: 0,
   running: [] as string[],
+  launching: null as string | null,
   dlls: {} as Record<string, InstalledDll[]>,
   dllsLoaded: false,
   library: [] as LibraryEntry[],
@@ -120,8 +124,10 @@ export function visibleGames(): Game[] {
     });
 }
 
-export function openGame(id: string, tab: GameTab = "launch"): void {
-  app.route = { page: "game", id, tab };
+export function openGame(id: string, tab: GameTab = "launch", source: HTMLElement | null = null): void {
+  void morph(source, () => {
+    app.route = { page: "game", id, tab };
+  });
 }
 
 export async function loadArt(id: string): Promise<void> {
@@ -168,9 +174,28 @@ export async function rescan(): Promise<void> {
   void loadDlls();
 }
 
+async function refreshRunning(): Promise<void> {
+  app.running = await api.running().catch(() => []);
+}
+
+async function waitUntilRunning(id: string): Promise<void> {
+  const deadline = Date.now() + LAUNCH_TIMEOUT_MS;
+  while (Date.now() < deadline && !app.running.includes(id)) {
+    await new Promise((resolve) => setTimeout(resolve, LAUNCH_POLL_MS));
+    await refreshRunning();
+  }
+  if (app.launching === id) app.launching = null;
+}
+
 export async function play(game: Game): Promise<void> {
+  if (app.launching) return;
+  app.launching = game.id;
   const time = await attempt(() => api.launch(game.id));
-  if (time === undefined) return;
+  if (time === undefined) {
+    app.launching = null;
+    return;
+  }
+  void waitUntilRunning(game.id);
   app.options[game.id] = { ...optionsFor(game.id), lastLaunched: time };
   toast(`Starting ${game.name}`);
 }
@@ -194,7 +219,7 @@ export async function start(): Promise<void> {
   });
   await Promise.all([rescan(), loadLibrary()]);
   const poll = async () => {
-    if (!document.hidden) app.running = await api.running().catch(() => []);
+    if (!document.hidden) await refreshRunning();
   };
   void poll();
   setInterval(poll, RUNNING_POLL_MS);

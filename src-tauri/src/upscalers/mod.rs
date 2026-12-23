@@ -42,6 +42,13 @@ pub fn family_for(file_name: &str) -> Option<&'static Family> {
     FAMILIES.iter().find(|family| family.file_name.eq_ignore_ascii_case(file_name))
 }
 
+pub fn family_rank(file_name: &str) -> usize {
+    FAMILIES
+        .iter()
+        .position(|family| family.file_name.eq_ignore_ascii_case(file_name))
+        .unwrap_or(FAMILIES.len())
+}
+
 pub fn blob_hash(path: &Path) -> io::Result<String> {
     let mut file = File::open(path)?;
     let mut hasher = Sha1::new();

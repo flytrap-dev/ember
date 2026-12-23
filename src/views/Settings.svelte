@@ -2,7 +2,14 @@
   import BrandIcon from "../components/BrandIcon.svelte";
   import { storeNames } from "../lib/format";
   import { app, saveOptions } from "../lib/state.svelte";
+  import { glide, motion, setMotion, type MotionChoice } from "../lib/motion.svelte";
   import type { Store } from "../lib/types";
+
+  const choices: { value: MotionChoice; label: string }[] = [
+    { value: "full", label: "Full" },
+    { value: "system", label: "Match Windows" },
+    { value: "reduced", label: "Reduced" },
+  ];
 
   const stores = Object.keys(storeNames) as Store[];
   const hidden = $derived(app.games.filter((game) => app.options[game.id]?.hidden));
@@ -20,6 +27,19 @@
     </div>
   {/each}
 </div>
+
+<h2>Motion</h2>
+<div class="panel">
+  <div class="row">
+    Animations
+    <div class="choices" role="group" aria-label="Animations" {@attach glide}>
+      {#each choices as item (item.value)}
+        <button data-active={motion.choice === item.value} aria-pressed={motion.choice === item.value} onclick={() => setMotion(item.value)}>{item.label}</button>
+      {/each}
+    </div>
+  </div>
+</div>
+<p class="hint">Reduced keeps soft fades and removes movement. Windows currently has animations turned {motion.systemReduced ? "off" : "on"}.</p>
 
 <h2>Hidden games</h2>
 <div class="panel">
@@ -43,6 +63,11 @@
 <style>
   h2:not(:first-child) { margin-top: 30px; }
   .hint { margin-top: 6px; }
+  .choices { margin-left: auto; position: relative; display: flex; gap: 2px; }
+  .choices button { position: relative; padding: 6px 13px; border-radius: 7px; color: var(--muted); transition: color var(--base); }
+  .choices button:hover { color: #fff; }
+  .choices [aria-pressed="true"], .choices [aria-pressed="true"]:hover { color: #14171b; }
+  .choices > :global(.glider) { background: #fff; border-radius: 7px; }
   .wide { max-width: 68ch; }
   .panel { margin-top: 14px; padding: 4px 20px; max-width: 720px; }
   .row { display: flex; align-items: center; gap: 13px; min-height: 48px; }

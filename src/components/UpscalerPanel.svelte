@@ -2,15 +2,18 @@
   import { api } from "../lib/api";
   import { formatSize } from "../lib/format";
   import { app, attempt, confirmDialog, download, toast } from "../lib/state.svelte";
+  import { arrive } from "../lib/motion.svelte";
   import type { Game, LibraryEntry } from "../lib/types";
   import { crossesGenerations, describeVersion, groupDlls, type DllGroup } from "../lib/upscalers";
   import BrandIcon from "./BrandIcon.svelte";
   import Icon from "./Icon.svelte";
+  import Select, { type SelectOption } from "./Select.svelte";
 
   let { game }: { game: Game } = $props();
 
   let chosen = $state<Record<string, string>>({});
   let working = $state<string | null>(null);
+  let finished = $state<string | null>(null);
 
   const groups = $derived(groupDlls(app.dlls[game.id] ?? [], app.library));
   const updatable = $derived(groups.filter((group) => group.status === "outdated" && !crossesGenerations(group)));
@@ -32,6 +35,15 @@
   const isInstalled = (group: DllGroup, entry: LibraryEntry | undefined) =>
     group.files.every((file) => file.sha === entry?.sha);
 
+  function versionOptions(group: DllGroup): SelectOption[] {
+    return group.versions.map((entry) => {
+      const base = { value: entry.sha, label: entry.version, detail: entry.downloaded ? "On disk" : formatSize(entry.size) };
+      if (isInstalled(group, entry)) return { ...base, tag: "Installed", tone: "good" };
+      if (entry.sha === group.latest?.sha) return { ...base, tag: "Latest", tone: "accent" };
+      return entry.imported ? { ...base, tag: "Imported" } : base;
+    });
+  }
+
   function acceptRisk(): Promise<boolean> {
     if (!game.antiCheat) return Promise.resolve(true);
     return confirmDialog(
@@ -51,6 +63,7 @@
       if (!dlls) break;
       app.dlls[game.id] = dlls;
       delete chosen[group.fileName];
+      finished = group.fileName;
       count++;
     }
     working = null;
@@ -78,10 +91,10 @@
     <p class="notice"><Icon name="shield" size={20} />{game.name} uses {game.antiCheat}. Swapping DLLs in online games can get an account banned.</p>
   {/if}
   <div class="panel">
-    {#each groups as group (group.fileName)}
+    {#each groups as group, index (group.fileName)}
       {const entry = $derived(selected(group))}
       {const progress = $derived(entry ? app.downloads[entry.sha] : undefined)}
-      <div class="dll">
+      <div class="dll rise" style:--i={index}>
         <span class="vendor {group.vendor}"><BrandIcon name={group.vendor} size={22} /></span>
         <div class="about">
           <strong>{group.label}</strong>
@@ -91,20 +104,14 @@
             {#if group.swapped}, was {group.files.find((file) => file.swapped)?.originalVersion ?? "unknown"}{/if}
           </span>
         </div>
-        <span class="status {group.status}">{statusText[group.status]}</span>
-        <select
-          class="input"
-          aria-label={`Version of ${group.label}`}
+        {#key group.status}<span class="status {group.status}" in:arrive={{ y: 6 }}>{statusText[group.status]}</span>{/key}
+        <Select
+          label={`Version of ${group.label}`}
           value={entry?.sha}
+          options={versionOptions(group)}
           disabled={!!working || group.status === "blocked"}
-          onchange={(event) => (chosen[group.fileName] = event.currentTarget.value)}
-        >
-          {#each group.versions as version (version.sha)}
-            <option value={version.sha}>
-              {version.version}{version.sha === group.latest?.sha ? " (latest)" : ""}{version.imported ? " (imported)" : ""}{version.downloaded ? "" : `, ${formatSize(version.size)}`}
-            </option>
-          {/each}
-        </select>
+          onchange={(sha) => (chosen[group.fileName] = sha)}
+        />
         <div class="buttons">
           {#if group.swapped}
             <button class="button square" title="Restore original" aria-label={`Restore original ${group.label}`} disabled={!!working} onclick={() => restore(group)}>
@@ -112,14 +119,16 @@
             </button>
           {/if}
           <button
-            class="button swap"
+            class={["button swap", { working: working === group.fileName && progress === undefined, finished: finished === group.fileName }]}
+            style:--progress={progress ?? 0}
             disabled={!!working || !entry || group.status === "blocked" || isInstalled(group, entry)}
             onclick={() => entry && swap([{ group, entry }])}
           >
-            {#if progress !== undefined}{Math.round(progress * 100)}%
+            {#if finished === group.fileName && isInstalled(group, entry)}<span class="tick"><Icon name="check" size={14} /></span>{/if}
+            <span class="label">{#if progress !== undefined}{Math.round(progress * 100)}%
             {:else if working === group.fileName}Working
             {:else if isInstalled(group, entry)}Installed
-            {:else}Swap{/if}
+            {:else}Swap{/if}</span>
           </button>
         </div>
       </div>
@@ -157,7 +166,14 @@
   .status.latest { color: var(--good); }
   .status.outdated { color: var(--warn); }
   .buttons { display: flex; justify-content: flex-end; gap: 8px; }
-  .swap { width: 92px; padding: 0; }
+  .swap { width: 92px; padding: 0; gap: 5px; position: relative; overflow: hidden; }
+  .swap::before { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: 0.75; transform-origin: left; transform: scaleX(var(--progress)); transition: transform var(--base) linear; }
+  .label { position: relative; font-variant-numeric: tabular-nums; }
+  .swap.working::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.25) 50%, transparent 75%); animation: sweep 1.1s var(--ease-move) infinite; }
+  .swap.finished { opacity: 1; color: var(--good); }
+  .tick { display: grid; animation: tick var(--slow) var(--ease-spring); }
+  @keyframes tick { from { opacity: 0; scale: 0.4; } }
+  :global([data-motion="reduced"]) .working::after, :global([data-motion="reduced"]) .tick { animation: none; }
   .note { padding: 0 0 14px 42px; margin-top: -4px; }
   .footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 14px; }
 </style>

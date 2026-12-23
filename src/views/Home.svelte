@@ -3,6 +3,7 @@
   import Cover from "../components/Cover.svelte";
   import PlayButton from "../components/PlayButton.svelte";
   import { fileUrl } from "../lib/api";
+  import { arrive, leave } from "../lib/motion.svelte";
   import { formatLastPlayed, formatPlaytime, storeNames } from "../lib/format";
   import { app, lastPlayed, openGame, visibleGames } from "../lib/state.svelte";
 
@@ -11,6 +12,7 @@
   const FEATURED = 6;
   let index = $state(0);
   let shot = $state<string | null>(null);
+  let direction = $state(1);
 
   const games = $derived(visibleGames());
   const featured = $derived(games.slice(0, FEATURED));
@@ -24,6 +26,7 @@
   $effect(() => onfeature(game?.id ?? null));
 
   function select(next: number) {
+    direction = next < index ? -1 : 1;
     index = (next + featured.length) % featured.length;
     shot = null;
   }
@@ -36,9 +39,9 @@
 
 {#if game}
   <section class="feature" aria-label="Recent games">
-    <div class="hero">
+    <div class="hero rise">
       {#key hero}
-        {#if hero}<img class="picture" src={hero} alt="" draggable="false" />{/if}
+        {#if hero}<img class="picture drift" src={hero} alt="" draggable="false" in:arrive={{ x: 36 * direction }} out:leave />{/if}
       {/key}
       {#if !hero && art?.icon}<img class="picture soft" src={fileUrl(art.icon)} alt="" />{/if}
       {#if art?.genres.length}
@@ -47,11 +50,13 @@
         </ul>
       {/if}
       <button class="title" onclick={() => openGame(game.id)} aria-label={`Open ${game.name}`}>
-        {#if logo && !shot}
-          <img src={logo} alt="" draggable="false" />
-        {:else if !shot}
-          <span>{game.name}</span>
-        {/if}
+        {#key game.id}
+          {#if logo && !shot}
+            <img class="rise" style:--i={3} src={logo} alt="" draggable="false" />
+          {:else if !shot}
+            <span class="rise" style:--i={3}>{game.name}</span>
+          {/if}
+        {/key}
       </button>
       <p class="status">
         <span class="store"><BrandIcon name={game.store} size={15} /></span>
@@ -59,10 +64,14 @@
       </p>
     </div>
     <div class="side">
-      <div class="card">
+      <div class="card rise" style:--i={1}>
         {#if backdrop}<img class="wash" src={backdrop} alt="" />{/if}
-        <h1>{game.name}</h1>
-        <p class="description">{art?.description ?? `Installed through ${storeNames[game.store]}.`}</p>
+        {#key game.id}
+          <div class="words">
+            <h1 class="rise" style:--i={1}>{game.name}</h1>
+            <p class="description rise" style:--i={2}>{art?.description ?? `Installed through ${storeNames[game.store]}.`}</p>
+          </div>
+        {/key}
         <p class="played">{formatLastPlayed(lastPlayed(game))}</p>
         <div class="row">
           <PlayButton {game} />
@@ -70,7 +79,7 @@
         </div>
       </div>
       {#if art && art.screenshots.length > 1}
-        <div class="shots">
+        <div class="shots rise" style:--i={2}>
           {#each art.screenshots.slice(0, 2) as path, position (path)}
             <button
               class={{ active: shot === path }}
@@ -104,11 +113,17 @@
       <button onclick={() => (app.route = { page: "library" })}>See all {games.length}</button>
     </div>
     <div class="shelf">
-      {#each others as item, position (item.id)}<Cover game={item} wide={position === 0} />{/each}
+      {#each others as item, position (item.id)}<Cover game={item} wide={position === 0} index={position + 3} />{/each}
     </div>
   {/if}
 {:else if app.loading}
-  <p class="empty">Looking for your games</p>
+  <div class="feature" role="status" aria-label="Looking for your games">
+    <div class="hero skeleton"></div>
+    <div class="side"><div class="card skeleton"></div></div>
+  </div>
+  <div class="shelf waiting">
+    {#each [0, 1, 2, 3] as item (item)}<div class="skeleton"></div>{/each}
+  </div>
 {:else}
   <p class="empty">No installed games found. Install one from any store and rescan, or add one manually.</p>
 {/if}
@@ -116,7 +131,9 @@
 <style>
   .feature { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; height: clamp(320px, 46vh, 460px); }
   .hero { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--surface); }
-  .picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: fade 0.4s; }
+  .picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .drift { animation: drift 14s ease-out; }
+  @keyframes drift { from { transform: scale(var(--zoomed)); } }
   .picture.soft { filter: blur(60px) saturate(1.5); opacity: 0.6; }
   .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / 0.28), transparent 26%, transparent 60%, rgb(0 0 0 / 0.5)); pointer-events: none; }
   .genres { position: absolute; z-index: 1; top: 16px; left: 18px; display: flex; gap: 8px; padding: 0; list-style: none; }
@@ -134,14 +151,20 @@
   .played { margin-top: auto; padding-top: 12px; font-size: 13.5px; }
   .row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
   .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 84px; flex: none; }
+  .shots button { transition: border-color var(--quick), scale var(--base) var(--ease-spring); }
+  .shots button:active { scale: var(--pressed); }
+  .shots img { transition: scale var(--slow) var(--ease-out); }
+  .shots button:hover img { scale: var(--zoomed); }
+  .waiting { margin-top: 74px; }
+  .waiting .skeleton { height: 260px; border-radius: var(--radius); }
   .shots button { overflow: hidden; border-radius: 10px; border: 2px solid transparent; }
   .shots .active { border-color: var(--accent); }
   .shots img { width: 100%; height: 100%; object-fit: cover; }
   .dots { display: flex; justify-content: center; margin: 8px 294px 12px 0; }
   .dots button { padding: 9px 5px; }
-  .dots button::before { content: ""; display: block; width: 5px; height: 5px; border-radius: 9px; background: rgb(255 255 255 / 0.32); transition: width 0.2s; }
+  .dots button::before { content: ""; display: block; width: 5px; height: 5px; border-radius: 9px; background: rgb(255 255 255 / 0.32); transition: width var(--base) var(--ease-out), background var(--quick); }
   .dots button:hover::before { background: #fff; }
-  .dots .active::before { width: 28px; background: var(--accent); }
+  .dots .active::before, .dots .active:hover::before { width: 28px; background: var(--accent); }
   .heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
   .heading h2 { font-size: 17px; }
   .heading button { color: var(--soft); }

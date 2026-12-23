@@ -1,16 +1,19 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { fade } from "svelte/transition";
   import Overlays from "./components/Overlays.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import Topbar from "./components/Topbar.svelte";
   import { fileUrl } from "./lib/api";
   import { app, start } from "./lib/state.svelte";
+  import { arrive } from "./lib/motion.svelte";
   import GameView from "./views/GameView.svelte";
   import Home from "./views/Home.svelte";
   import Library from "./views/Library.svelte";
   import Settings from "./views/Settings.svelte";
   import Upscalers from "./views/Upscalers.svelte";
 
+  let scroller: HTMLElement;
   let ambientId = $state<string | null>(null);
   const activeId = $derived(app.route.page === "game" ? app.route.id : app.route.page === "home" ? ambientId : null);
   const ambient = $derived.by(() => {
@@ -22,26 +25,33 @@
     return route.page === "game" ? app.games.find((item) => item.id === route.id) : undefined;
   });
 
+  const place = $derived(app.route.page === "game" ? app.route.id : app.route.page);
+
+  $effect(() => {
+    void place;
+    scroller.scrollTop = 0;
+  });
+
   onMount(start);
 </script>
 
 <div class="ambient" aria-hidden="true">
   {#key ambient}
-    {#if ambient}<img src={ambient} alt="" />{/if}
+    {#if ambient}<img src={ambient} alt="" out:fade={{ duration: 700 }} />{/if}
   {/key}
 </div>
 <Sidebar />
 <div class="main">
   <Topbar />
-  <main>
+  <main bind:this={scroller}>
     {#if app.route.page === "home"}
       <Home onfeature={(id) => (ambientId = id)} />
     {:else if app.route.page === "library"}
-      <Library />
+      <div in:arrive><Library /></div>
     {:else if app.route.page === "upscalers"}
-      <Upscalers />
+      <div in:arrive={{ y: 14 }}><Upscalers /></div>
     {:else if app.route.page === "settings"}
-      <Settings />
+      <div in:arrive={{ y: 14 }}><Settings /></div>
     {:else if game}
       {#key game.id}<GameView {game} tab={app.route.tab} />{/key}
     {:else}
@@ -62,7 +72,7 @@
     object-fit: cover;
     filter: blur(90px) saturate(1.5);
     opacity: 0.34;
-    animation: ambient 0.6s ease;
+    animation: ambient 0.7s ease;
   }
   @keyframes ambient { from { opacity: 0; } }
   .main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }

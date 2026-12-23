@@ -1,5 +1,5 @@
 use super::catalog::{self, Release};
-use super::{blob_hash, family_for, format_version};
+use super::{blob_hash, family_for, family_rank, format_version};
 use crate::config::{explain_io, read_json, write_json};
 use crate::http;
 use crate::winsys::{file_version, trusted_signer};
@@ -63,7 +63,7 @@ impl Library {
             let version = release.tag.trim_start_matches('v').to_string();
             (release.file_name().to_string(), version, release.sha, release.size, false)
         });
-        official
+        let mut entries: Vec<LibraryEntry> = official
             .chain(imported)
             .filter_map(|(file_name, version, sha, size, imported)| {
                 let family = family_for(&file_name)?;
@@ -78,7 +78,9 @@ impl Library {
                     imported,
                 })
             })
-            .collect()
+            .collect();
+        entries.sort_by_key(|entry| family_rank(&entry.file_name));
+        entries
     }
 
     fn release(&self, sha: &str) -> Result<Release, String> {

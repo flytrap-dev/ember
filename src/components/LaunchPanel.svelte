@@ -3,6 +3,7 @@
   import { untrack } from "svelte";
   import { storeNames } from "../lib/format";
   import { optionsFor, saveOptions, toast } from "../lib/state.svelte";
+  import { arrive, leave } from "../lib/motion.svelte";
   import type { Game } from "../lib/types";
   import Icon from "./Icon.svelte";
 
@@ -106,7 +107,7 @@
   </section>
 
   {#if direct}
-    <section class="panel">
+    <section class="panel" in:arrive={{ y: -10 }} out:leave>
       <h3>Executable</h3>
       <div class="line">
         <code class="path">{exe ?? game.exe ?? "None found"}</code>
@@ -134,7 +135,8 @@
   .stack { display: grid; gap: 14px; }
   section { padding: 18px 20px; display: grid; gap: 13px; justify-items: start; }
   .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-  .modes button { display: grid; gap: 4px; padding: 14px 16px; text-align: left; border: 1px solid var(--line); border-radius: 10px; }
+  .modes button { display: grid; gap: 4px; padding: 14px 16px; text-align: left; border: 1px solid var(--line); border-radius: 10px; transition: border-color var(--base), background var(--base), scale var(--base) var(--ease-spring); }
+  .modes button:active, .chips button:active { scale: var(--pressed); }
   .modes button:hover { border-color: var(--line-strong); }
   .modes [aria-checked="true"], .modes [aria-checked="true"]:hover { border-color: var(--accent); background: rgb(255 106 43 / 0.08); }
   .modes strong { font-weight: 500; }
@@ -142,7 +144,7 @@
   .warn { color: var(--warn); }
   .mono, code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips button { display: flex; gap: 9px; align-items: baseline; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .chips button { display: flex; gap: 9px; align-items: baseline; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); color: var(--muted); font-size: 13px; transition: border-color var(--base), background var(--base), scale var(--base) var(--ease-spring); }
   .chips code { color: var(--text); }
   .chips button:hover { border-color: var(--line-strong); }
   .chips [aria-pressed="true"] { border-color: var(--accent); background: rgb(255 106 43 / 0.1); }

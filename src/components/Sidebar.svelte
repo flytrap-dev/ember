@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from "../lib/state.svelte";
+  import { glide } from "../lib/motion.svelte";
   import type { Route } from "../lib/types";
   import Icon, { type IconName } from "./Icon.svelte";
 
@@ -24,6 +25,7 @@
 {#snippet link(item: Link)}
   <button
     class={["link", { active: isActive(item.page) }]}
+    data-active={isActive(item.page)}
     aria-current={isActive(item.page) ? "page" : undefined}
     onclick={() => (app.route = { page: item.page })}
   >
@@ -32,7 +34,7 @@
   </button>
 {/snippet}
 
-<aside>
+<aside {@attach glide}>
   <div class="brand" data-tauri-drag-region>
     <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
       <path d="M34 4c2 10 16 16 16 32 0 11-8 20-18 20S13 48 13 37c0-8 4-13 8-17 1 5 2 8 6 9-1-10 1-18 7-25z" fill="var(--accent)" />
@@ -44,16 +46,16 @@
     {#each main as item (item.page)}{@render link(item)}{/each}
   </nav>
   <div class="bottom">
-    {@render link(settings)}
-    <button class="add" onclick={() => (app.addingGame = true)}>
-      <span>Add a game<br />manually</span>
-      <Icon name="plus" size={17} />
+    <button class="link add" onclick={() => (app.addingGame = true)}>
+      <span class="plus"><Icon name="plus" size={13} /></span>
+      Add a game
     </button>
+    {@render link(settings)}
   </div>
 </aside>
 
 <style>
-  aside { display: flex; flex-direction: column; padding: 0 0 26px; min-height: 0; }
+  aside { position: relative; display: flex; flex-direction: column; padding: 0 0 26px; min-height: 0; }
   .brand {
     display: flex;
     align-items: center;
@@ -75,11 +77,13 @@
     width: 100%;
     font-size: 15px;
     color: var(--soft);
-    transition: color 0.15s;
+    transition: color var(--base);
   }
   .link:hover { color: #fff; }
   .link.active { color: var(--accent); font-weight: 500; }
-  .link.active::before {
+  .link :global(.icon) { transition: scale var(--base) var(--ease-spring); }
+  .link:active :global(.icon) { scale: var(--pressed); }
+  aside > :global(.glider)::before {
     content: "";
     position: absolute;
     left: 0;
@@ -90,20 +94,10 @@
     background: var(--accent);
     box-shadow: 0 0 18px 2px rgb(255 106 43 / 0.55);
   }
-  .bottom { margin-top: auto; display: grid; gap: 22px; }
-  .add {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0 16px 0 24px;
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: rgb(255 255 255 / 0.025);
-    font-size: 13.5px;
-    line-height: 1.35;
-    text-align: left;
-    color: var(--soft);
-  }
-  .add:hover { color: #fff; border-color: var(--line-strong); background: rgb(255 255 255 / 0.05); }
+  .bottom { margin-top: auto; display: grid; gap: 4px; }
+  .plus { width: 22px; height: 22px; margin: 0 -1.5px; border-radius: 7px; display: grid; place-items: center; background: rgb(255 106 43 / 0.17); color: var(--accent-bright); transition: background var(--base), color var(--base), scale var(--base) var(--ease-spring); }
+  .plus :global(.icon) { transition: rotate var(--base) var(--ease-spring); }
+  .add:hover .plus { background: var(--accent); color: #1b0a02; }
+  .add:active .plus { scale: 0.88; }
+  :global([data-motion="full"]) .add:hover .plus :global(.icon) { rotate: 90deg; }
 </style>

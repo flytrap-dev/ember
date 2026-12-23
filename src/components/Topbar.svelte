@@ -59,16 +59,18 @@
     background: rgb(255 255 255 / 0.09);
     border: 1px solid transparent;
     color: var(--soft);
+    transition: border-color var(--quick), background var(--quick);
   }
-  .search:focus-within { border-color: var(--line-strong); }
+  .search:focus-within { background: rgb(255 255 255 / 0.13); border-color: var(--line-strong); }
   .search input { flex: 1; min-width: 0; background: none; border: 0; padding: 0; height: 100%; outline: none; }
   kbd { font: inherit; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
   .actions { display: flex; align-items: center; gap: 18px; }
-  .round { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / 0.08); }
+  .round { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / 0.08); transition: background var(--quick), scale var(--base) var(--ease-spring); }
+  .round:active { scale: 0.9; }
   .round:hover { background: rgb(255 255 255 / 0.14); }
   .busy :global(.icon) { animation: spin 1s linear infinite; }
   .window { display: flex; gap: 2px; }
-  .window button { width: 34px; height: 32px; border-radius: 7px; display: grid; place-items: center; color: var(--soft); }
+  .window button { width: 34px; height: 32px; border-radius: 7px; display: grid; place-items: center; color: var(--soft); transition: background var(--quick), color var(--quick); }
   .window button:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
   .window .close:hover { background: #d93025; }
 </style>

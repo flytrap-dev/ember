@@ -9,6 +9,7 @@
   import { api, fileUrl } from "../lib/api";
   import { formatLastPlayed, formatPlaytime, formatSize, storeNames } from "../lib/format";
   import { app, attempt, confirmDialog, lastPlayed, openGame, optionsFor, rescan, saveOptions } from "../lib/state.svelte";
+  import { arrive, glide } from "../lib/motion.svelte";
   import type { Game, GameTab } from "../lib/types";
 
   let { game, tab }: { game: Game; tab: GameTab } = $props();
@@ -19,6 +20,14 @@
     { id: "upscalers", label: "DLSS, FSR, XeSS", icon: "upscalers" },
     { id: "artwork", label: "Artwork", icon: "image" },
   ];
+
+  let direction = $state(0);
+
+  function switchTab(next: GameTab) {
+    const position = (id: GameTab) => tabs.findIndex((item) => item.id === id);
+    direction = Math.sign(position(next) - position(tab));
+    openGame(game.id, next);
+  }
 
   const art = $derived(app.art[game.id]);
   const hero = $derived(fileUrl(art?.hero ?? art?.header, app.artRevision));
@@ -51,7 +60,7 @@
   }
 </script>
 
-<section class="banner">
+<section class="banner" data-morph>
   {#if hero}
     <img class="picture" src={hero} alt="" draggable="false" />
   {:else if art?.icon}
@@ -62,10 +71,10 @@
   </button>
   <div class="content">
     <div>
-      <h1>{game.name}</h1>
-      <p class="facts"><BrandIcon name={game.store} size={15} />{facts.join("  ·  ")}</p>
+      <h1 class="rise" style:--i={2}>{game.name}</h1>
+      <p class="facts rise" style:--i={3}><BrandIcon name={game.store} size={15} />{facts.join("  ·  ")}</p>
     </div>
-    <div class="actions">
+    <div class="actions rise" style:--i={4}>
       <button class="button square" aria-pressed={options.favorite} title="Favorite" aria-label="Favorite" onclick={() => saveOptions(game.id, { favorite: !options.favorite })}>
         <Icon name={options.favorite ? "starred" : "star"} />
       </button>
@@ -86,14 +95,16 @@
   </div>
 </section>
 
-<div class="tabs" role="tablist">
+<div class="tabs" role="tablist" {@attach glide}>
   {#each tabs as item (item.id)}
-    <button role="tab" aria-selected={tab === item.id} onclick={() => openGame(game.id, item.id)}>
+    <button role="tab" data-active={tab === item.id} aria-selected={tab === item.id} onclick={() => switchTab(item.id)}>
       <Icon name={item.icon} size={17} />{item.label}
     </button>
   {/each}
 </div>
 
+{#key tab}
+<div in:arrive={{ x: 18 * direction }}>
 {#if tab === "launch"}
   <LaunchPanel {game} />
 {:else if tab === "quality"}
@@ -103,6 +114,8 @@
 {:else}
   <ArtworkPanel {game} />
 {/if}
+</div>
+{/key}
 
 <style>
   .banner { position: relative; isolation: isolate; overflow: hidden; height: clamp(220px, 34vh, 320px); border-radius: var(--radius); background: var(--surface); }
@@ -117,8 +130,10 @@
   .facts { display: flex; align-items: center; gap: 9px; margin-top: 8px; color: var(--soft); white-space: pre-wrap; }
   .actions { display: flex; gap: 9px; flex: none; }
   .actions [aria-pressed="true"] { color: var(--warn); }
-  .tabs { display: flex; gap: 26px; margin: 10px 4px 18px; border-bottom: 1px solid var(--line); }
-  .tabs button { display: flex; align-items: center; gap: 8px; padding: 13px 0; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  :global([data-motion="full"]) .actions [aria-pressed="true"] :global(.icon) { animation: pop var(--slow) var(--ease-out); }
+  .tabs { position: relative; display: flex; gap: 26px; margin: 10px 4px 18px; border-bottom: 1px solid var(--line); }
+  .tabs button { display: flex; align-items: center; gap: 8px; padding: 13px 0; color: var(--muted); transition: color var(--base); }
+  .tabs > :global(.glider)::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); }
   .tabs button:hover { color: #fff; }
-  .tabs [aria-selected="true"] { color: #fff; border-color: var(--accent); }
+  .tabs [aria-selected="true"] { color: #fff; }
 </style>
