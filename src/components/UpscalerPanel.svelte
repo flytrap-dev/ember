@@ -3,7 +3,8 @@
   import { formatSize } from "../lib/format";
   import { app, attempt, confirmDialog, download, toast } from "../lib/state.svelte";
   import { arrive } from "../lib/motion.svelte";
-  import type { Game, LibraryEntry } from "../lib/types";
+  import { hasModels, modelHint, modelOptions, presetName, toPreset, toValue } from "../lib/models";
+  import type { Game, GameModels, LibraryEntry } from "../lib/types";
   import { crossesGenerations, describeVersion, groupDlls, type DllGroup } from "../lib/upscalers";
   import BrandIcon from "./BrandIcon.svelte";
   import Icon from "./Icon.svelte";
@@ -14,9 +15,39 @@
   let chosen = $state<Record<string, string>>({});
   let working = $state<string | null>(null);
   let finished = $state<string | null>(null);
+  let models = $state<GameModels | null>(null);
+  let modelsError = $state<string | null>(null);
+  let choosing = $state(false);
 
   const groups = $derived(groupDlls(app.dlls[game.id] ?? [], app.library));
   const updatable = $derived(groups.filter((group) => group.status === "outdated" && !crossesGenerations(group)));
+
+  const needsModels = $derived(groups.some(hasModels));
+  const exeName = $derived(models?.exe.split("\\").pop());
+
+  $effect(() => {
+    const { id } = game;
+    models = null;
+    modelsError = null;
+    if (!needsModels) return;
+    let current = true;
+    api.models(id).then(
+      (found) => current && (models = found),
+      (error) => current && (modelsError = String(error)),
+    );
+    return () => (current = false);
+  });
+
+  async function chooseModel(group: DllGroup, value: string) {
+    const { id } = game;
+    const preset = toPreset(value);
+    choosing = true;
+    const updated = await attempt(() => api.chooseModel(id, group.fileName, preset));
+    choosing = false;
+    if (!updated) return;
+    if (game.id === id) models = updated;
+    toast(`${preset === null ? "Game default" : presetName(preset)} applies the next time ${game.name} starts`);
+  }
 
   const statusText: Record<DllGroup["status"], string> = {
     latest: "Latest",
@@ -132,13 +163,33 @@
           </button>
         </div>
       </div>
+      {const choice = $derived(models?.choices.find((item) => item.fileName === group.fileName))}
+      {#if choice}
+        {const hint = $derived(modelHint(group, choice))}
+        <div class="model">
+          <div class="about">
+            <strong>AI model</strong>
+            <span class={{ warn: hint.warn }}>{hint.text}</span>
+          </div>
+          <Select
+            label={`AI model for ${group.label}`}
+            value={toValue(choice)}
+            options={modelOptions(group, choice)}
+            listWidth={350}
+            disabled={choosing || !!working}
+            onchange={(value) => chooseModel(group, value)}
+          />
+        </div>
+      {/if}
       {#if crossesGenerations(group) && group.status === "outdated"}
         <p class="hint note">This game was built for an older Frame Generation. Version 310 may not start, so the update button below skips it.</p>
       {/if}
     {/each}
   </div>
   <div class="footer">
-    <p class="hint">Files come from the official NVIDIA, AMD and Intel repositories and are signature checked. If a game will not start, restore the original.</p>
+    <p class="hint">Files come from the official NVIDIA, AMD and Intel repositories and are signature checked. If a game will not start, restore the original.
+      {#if models}AI models are set in the NVIDIA driver for {exeName}, so they change no game files.
+      {:else if modelsError}AI models cannot be chosen: {modelsError.replace("NEEDS_ADMIN: ", "")}.{/if}</p>
     <button
       class="button primary"
       disabled={!!working || !updatable.length}
@@ -155,6 +206,9 @@
   .panel.empty { padding: 60px 20px; }
   .dll { display: grid; grid-template-columns: 26px minmax(0, 1fr) 132px 210px 136px; align-items: center; gap: 16px; padding: 14px 0; }
   .dll:not(:first-child) { border-top: 1px solid var(--line); }
+  .model { display: grid; grid-template-columns: minmax(0, 1fr) 210px; align-items: center; gap: 16px; padding: 0 152px 14px 42px; margin-top: -2px; }
+  .model strong { font-size: 14px; color: var(--soft); }
+  .about .warn { color: var(--warn); }
   .vendor.nvidia { color: #7cbd1e; }
   .vendor.amd { color: #f0584e; }
   .vendor.intel { color: #4aa8ee; }

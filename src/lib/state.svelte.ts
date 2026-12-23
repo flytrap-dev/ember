@@ -84,7 +84,7 @@ export async function reportError(error: unknown): Promise<void> {
   }
   const accepted = await confirmDialog(
     "Administrator access needed",
-    `${text.slice(ADMIN_PREFIX.length).trim()}. Restart Ember as administrator to change files in this folder. Games started from it will also run as administrator until you reopen it normally.`,
+    `${text.slice(ADMIN_PREFIX.length).trim()}. Restart Ember as administrator to make this change. Games started from it will also run as administrator until you reopen it normally.`,
     "Restart as administrator",
   );
   if (accepted) await api.restartAsAdmin().catch((reason) => toast(String(reason), "error"));

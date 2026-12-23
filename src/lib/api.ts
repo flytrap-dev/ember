@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { Art, Game, GameOptions, InstalledDll, LibraryEntry, QualityReport } from "./types";
+import type { Art, Game, GameModels, GameOptions, InstalledDll, LibraryEntry, QualityReport } from "./types";
 
 export const api = {
   listGames: () => invoke<Game[]>("list_games"),
@@ -27,6 +27,9 @@ export const api = {
   swapDll: (id: string, fileName: string, sha: string, acceptAntiCheatRisk: boolean) =>
     invoke<InstalledDll[]>("swap_dll", { id, fileName, sha, acceptAntiCheatRisk }),
   restoreDll: (id: string, fileName: string) => invoke<InstalledDll[]>("restore_dll", { id, fileName }),
+  models: (id: string) => invoke<GameModels>("game_models", { id }),
+  chooseModel: (id: string, fileName: string, preset: number | null) =>
+    invoke<GameModels>("choose_model", { id, fileName, preset }),
   restartAsAdmin: () => invoke<void>("restart_as_admin"),
 };
 

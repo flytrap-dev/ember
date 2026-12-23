@@ -5,6 +5,7 @@
     detail?: string;
     tag?: string;
     tone?: "good" | "accent" | "plain";
+    disabled?: boolean;
   }
 </script>
 
@@ -17,10 +18,11 @@
     value: string | undefined;
     options: SelectOption[];
     disabled?: boolean;
+    listWidth?: number;
     onchange: (value: string) => void;
   }
 
-  let { label, value, options, disabled = false, onchange }: Props = $props();
+  let { label, value, options, disabled = false, listWidth = 268, onchange }: Props = $props();
 
   const GAP = 6;
   const EDGE = 12;
@@ -43,7 +45,7 @@
     const above = box.top - GAP - EDGE;
     const opensUp = below < Math.min(wanted, COMFORTABLE_HEIGHT) && above > below;
     const height = Math.min(wanted, opensUp ? above : below);
-    const width = Math.max(box.width, 268);
+    const width = Math.max(box.width, listWidth);
     panel.dataset.side = opensUp ? "top" : "bottom";
     panel.style.maxHeight = `${height}px`;
     panel.style.width = `${width}px`;
@@ -63,6 +65,7 @@
   }
 
   function choose(option: SelectOption | undefined) {
+    if (option?.disabled) return;
     panel.hidePopover();
     trigger.focus();
     if (option && option.value !== value) onchange(option.value);
@@ -128,11 +131,12 @@
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
       id="{id}-{index}"
-      class={["option", { active: index === active }]}
+      class={["option", { active: index === active, unavailable: option.disabled }]}
       role="option"
       tabindex="-1"
       data-index={index}
       aria-selected={option.value === value}
+      aria-disabled={option.disabled}
       onclick={() => choose(option)}
       onpointermove={() => (active = index)}
     >
@@ -190,6 +194,8 @@
   }
   .option { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 11px 0 8px; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums; }
   .option.active { background: rgb(255 255 255 / 0.09); }
+  .option.unavailable { cursor: default; }
+  .option.unavailable .name, .option.unavailable .tag { opacity: 0.45; }
   .check { width: 15px; display: grid; place-items: center; color: var(--accent); }
   .detail { margin-left: auto; color: var(--muted); font-size: 13px; }
   .tag { padding: 2px 7px; border-radius: 6px; font-size: 12px; white-space: nowrap; background: rgb(255 255 255 / 0.1); color: var(--soft); }

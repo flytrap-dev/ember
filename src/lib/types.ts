@@ -93,6 +93,17 @@ export interface LibraryEntry {
   imported: boolean;
 }
 
+export interface ModelChoice {
+  fileName: string;
+  preset: number | null;
+  globalPreset: number | null;
+}
+
+export interface GameModels {
+  exe: string;
+  choices: ModelChoice[];
+}
+
 export type GameTab = "launch" | "quality" | "upscalers" | "artwork";
 
 export type Route =

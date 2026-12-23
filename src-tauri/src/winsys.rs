@@ -1,7 +1,7 @@
-use std::ffi::{c_void, OsStr};
+use std::ffi::{c_void, CStr, OsStr};
 use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
-use windows::core::{GUID, PCWSTR};
+use windows::core::{GUID, PCSTR, PCWSTR};
 use windows::Win32::Foundation::{HANDLE, HWND};
 use windows::Win32::Graphics::Gdi::{
     DeleteObject, GetDC, GetDIBits, GetObjectW, ReleaseDC, BITMAP, BITMAPINFO, BITMAPINFOHEADER,
@@ -16,6 +16,7 @@ use windows::Win32::Security::WinTrust::{
 use windows::Win32::Storage::FileSystem::{
     GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW, VS_FIXEDFILEINFO,
 };
+use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
 use windows::Win32::UI::Shell::{SHDefExtractIconW, ShellExecuteW};
 use windows::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, GetIconInfo, HICON, ICONINFO, SW_SHOWNORMAL,
@@ -23,6 +24,21 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 fn wide(value: impl AsRef<OsStr>) -> Vec<u16> {
     value.as_ref().encode_wide().chain([0]).collect()
+}
+
+pub fn wide_array<const N: usize>(value: &str) -> Result<[u16; N], String> {
+    let units = wide(value);
+    let mut array = [0; N];
+    array.get_mut(..units.len()).ok_or("That name is too long")?.copy_from_slice(&units);
+    Ok(array)
+}
+
+pub fn system_function(library: &str, name: &CStr) -> Option<*const c_void> {
+    let library = wide(library);
+    unsafe {
+        let module = LoadLibraryExW(PCWSTR(library.as_ptr()), None, LOAD_LIBRARY_SEARCH_SYSTEM32).ok()?;
+        GetProcAddress(module, PCSTR(name.as_ptr().cast())).map(|function| function as *const c_void)
+    }
 }
 
 pub fn shell_open(verb: &str, target: &OsStr, args: &str, dir: Option<&Path>) -> Result<(), String> {

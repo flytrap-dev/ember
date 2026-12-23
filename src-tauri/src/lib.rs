@@ -58,6 +58,8 @@ pub fn run() {
             commands::remove_dll,
             commands::swap_dll,
             commands::restore_dll,
+            commands::game_models,
+            commands::choose_model,
             commands::restart_as_admin,
         ])
         .run(tauri::generate_context!())

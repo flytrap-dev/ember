@@ -57,6 +57,11 @@ fn best_exe(candidates: &[Candidate], game_name: &str) -> Option<PathBuf> {
         .map(|candidate| candidate.path.clone())
 }
 
+fn renderer(from_store: Option<&Path>, best: Option<&Path>) -> Option<PathBuf> {
+    let is_shipping = |path: &&Path| path.to_string_lossy().to_lowercase().ends_with("-shipping.exe");
+    best.filter(is_shipping).or(from_store).or(best).map(Path::to_path_buf)
+}
+
 fn known_anti_cheat(game: &Game) -> Option<&'static str> {
     match (game.store, game.app_id.as_str()) {
         (Store::Riot, _) => Some("Riot Vanguard"),
@@ -126,9 +131,9 @@ pub fn fill_details(game: &mut Game) {
     }
     game.anti_cheat = (!anti_cheats.is_empty()).then(|| anti_cheats.join(" + "));
     game.engine = detect_engine(&game.install_dir);
-    if game.exe.is_none() {
-        game.exe = best_exe(&candidates, &game.name);
-    }
+    let best = best_exe(&candidates, &game.name);
+    game.renderer = renderer(game.exe.as_deref(), best.as_deref());
+    game.exe = game.exe.take().or(best);
 }
 
 #[cfg(test)]
@@ -148,6 +153,14 @@ mod tests {
             candidate("EasyAntiCheat_EOS_Setup.exe", 1, 2),
         ];
         assert_eq!(best_exe(&list, "Squad"), Some("SquadGame-Win64-Shipping.exe".into()));
+    }
+
+    #[test]
+    fn the_renderer_is_not_the_store_bootstrapper() {
+        let [stub, shipping, other] = ["Boot.exe", "Fortnite-Win64-Shipping.exe", "other.exe"].map(Path::new);
+        assert_eq!(renderer(Some(stub), Some(shipping)).as_deref(), Some(shipping));
+        assert_eq!(renderer(Some(stub), Some(other)).as_deref(), Some(stub));
+        assert_eq!(renderer(None, Some(other)).as_deref(), Some(other));
     }
 
     #[test]

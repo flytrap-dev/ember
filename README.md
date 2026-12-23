@@ -17,6 +17,7 @@ A Windows game launcher built with Tauri 2, Rust and Svelte. It finds installed 
 ## How swapping works
 
 - DLLs come from the tagged releases of `NVIDIA/DLSS`, `GPUOpen-LibrariesAndSDKs/FidelityFX-SDK` and `intel/xess`. `src-tauri/data/catalog.json` lists each file with its git hash and size.
+- The AI model picker writes the DLSS render preset to the NVIDIA driver profile of the game, using the setting IDs published in `NVIDIA/nvapi`. It changes no game files.
 - A file is used only if its hash matches and it carries a valid signature from the right vendor.
 - The original stays beside the game's DLL as `*.ember-original`. If a game update replaces the DLL, the old backup is never restored over it.
 - Games with anti-cheat need confirmation before every swap.

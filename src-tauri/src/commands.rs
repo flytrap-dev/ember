@@ -3,6 +3,7 @@ use crate::config::{read_json, write_json, Config, GameOptions, ManualGame};
 use crate::model::Game;
 use crate::quality::{self, QualityReport};
 use crate::upscalers::library::{Library, LibraryEntry};
+use crate::upscalers::models::{self, ModelChoice};
 use crate::upscalers::swap::{self, InstalledDll};
 use crate::upscalers::catalog;
 use crate::winsys::shell_open;
@@ -295,6 +296,41 @@ pub fn restore_dll(state: State<AppState>, id: String, file_name: String) -> Rep
     Ok(state.dlls(&game))
 }
 
+fn model_exe(state: &AppState, game: &Game) -> Reply<PathBuf> {
+    let chosen = lock(&state.config).options.get(&game.id).and_then(|options| options.exe.clone());
+    chosen
+        .or_else(|| game.renderer.clone())
+        .ok_or_else(|| "No executable was found. Choose one in launch options".into())
+}
+
+#[derive(Serialize)]
+pub struct GameModels {
+    exe: PathBuf,
+    choices: Vec<ModelChoice>,
+}
+
+#[tauri::command(async)]
+pub fn game_models(state: State<AppState>, id: String) -> Reply<GameModels> {
+    let exe = model_exe(&state, &state.game(&id)?)?;
+    let choices = models::read(&exe)?;
+    Ok(GameModels { exe, choices })
+}
+
+#[tauri::command(async)]
+pub fn choose_model(
+    state: State<AppState>,
+    id: String,
+    file_name: String,
+    preset: Option<u32>,
+) -> Reply<GameModels> {
+    let game = state.game(&id)?;
+    let exe = model_exe(&state, &game)?;
+    let _guard = lock(&state.file_changes);
+    models::choose(&exe, &game.name, &file_name, preset)?;
+    let choices = models::read(&exe)?;
+    Ok(GameModels { exe, choices })
+}
+
 #[tauri::command(async)]
 pub fn restart_as_admin(app: AppHandle) -> Reply<()> {
     let exe = std::env::current_exe().map_err(|error| error.to_string())?;
@@ -333,7 +369,7 @@ mod tests {
         for game in stores::scan_all(Vec::new()) {
             println!("{} | {} | {:?} | {:?} | {:?} min", game.id, game.name, game.engine, game.anti_cheat, game.playtime_minutes);
             println!("    launch {}", describe_launch(&game));
-            println!("    exe {:?}", game.exe);
+            println!("    exe {:?} renderer {:?}", game.exe, game.renderer);
             let report = serde_json::to_value(quality::report(&game).unwrap()).unwrap();
             println!("    quality supported={} path={} reason={}", report["supported"], report["path"], report["reason"]);
             for dll in swap::scan(&game.install_dir, &releases) {

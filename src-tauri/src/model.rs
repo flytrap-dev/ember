@@ -70,6 +70,8 @@ pub struct Game {
     pub launch: LaunchTarget,
     #[serde(skip)]
     pub icon: Option<PathBuf>,
+    #[serde(skip)]
+    pub renderer: Option<PathBuf>,
 }
 
 impl Game {
@@ -97,6 +99,7 @@ impl Game {
             store_accepts_args: !matches!(launch, LaunchTarget::Uri(_)),
             launch,
             icon: None,
+            renderer: None,
         }
     }
 }
