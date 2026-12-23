@@ -31,3 +31,13 @@ A Windows game launcher built with Tauri 2, Rust and Svelte. It finds installed 
 - `src-tauri/src/upscalers`: catalogue, downloads, swapping
 - `src-tauri/src/quality.rs`: quality presets for Unreal Engine games and Counter-Strike 2
 - `src/views`, `src/components`: interface
+
+## Installer
+
+`npm run app:build` writes `Ember_<version>_x64-setup.exe` to `src-tauri/target/release/bundle/nsis`. It installs for the current user in `%LOCALAPPDATA%\Programs\Ember` by default, with no administrator rights. Its screens are in `src-tauri/nsis/ui.nsh`; `src-tauri/nsis/installer.nsi` is Tauri 2.13.1's template with the wizard pages replaced.
+
+| Flag | What it does |
+| --- | --- |
+| `/S` | Install silently |
+| `/NS` | Skip the shortcuts |
+| `/D=C:\Path` | Choose the folder. Must be the last flag |
