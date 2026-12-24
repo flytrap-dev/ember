@@ -79,7 +79,7 @@ ${StrLoc}
 !define WEBVIEW2INSTALLERPATH "{{webview2_installer_path}}"
 !define MINIMUMWEBVIEW2VERSION "{{minimum_webview2_version}}"
 !define WINDOWSUNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall"
-!define UNINSTKEY "${WINDOWSUNINSTKEY}\${PRODUCTNAME}"
+!define UNINSTKEY "${WINDOWSUNINSTKEY}\${BUNDLEID}"
 !define MANUKEY "Software\${MANUFACTURER}"
 !define MANUPRODUCTKEY "${MANUKEY}\${PRODUCTNAME}"
 !define UNINSTALLERSIGNCOMMAND "{{uninstaller_sign_cmd}}"
@@ -513,7 +513,7 @@ Section Uninstall
   ; If it doesn't exist, it does nothing.
   ; We do this when not updating (to preserve the registry value on updates)
   ${If} $UpdateMode <> 1
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${BUNDLEID}"
   ${EndIf}
 
   ; Delete app data if the checkbox is selected

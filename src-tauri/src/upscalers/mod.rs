@@ -26,18 +26,18 @@ const fn family(
 }
 
 pub const FAMILIES: &[Family] = &[
-    family("nvngx_dlss.dll", "DLSS Super Resolution", "nvidia", "NVIDIA"),
-    family("nvngx_dlssd.dll", "DLSS Ray Reconstruction", "nvidia", "NVIDIA"),
-    family("nvngx_dlssg.dll", "DLSS Frame Generation", "nvidia", "NVIDIA"),
+    family("nvngx_dlss.dll", "DLSS Super Resolution", "nvidia", "NVIDIA Corporation"),
+    family("nvngx_dlssd.dll", "DLSS Ray Reconstruction", "nvidia", "NVIDIA Corporation"),
+    family("nvngx_dlssg.dll", "DLSS Frame Generation", "nvidia", "NVIDIA Corporation"),
     family("amd_fidelityfx_upscaler_dx12.dll", "FSR Upscaler", "amd", "Advanced Micro Devices"),
     family("amd_fidelityfx_framegeneration_dx12.dll", "FSR Frame Generation", "amd", "Advanced Micro Devices"),
     family("amd_fidelityfx_loader_dx12.dll", "FSR Loader", "amd", "Advanced Micro Devices"),
     family("amd_fidelityfx_dx12.dll", "FSR 3.1 (DX12)", "amd", "Advanced Micro Devices"),
     family("amd_fidelityfx_vk.dll", "FSR 3.1 (Vulkan)", "amd", "Advanced Micro Devices"),
-    family("libxess.dll", "XeSS Super Resolution", "intel", "Intel"),
-    family("libxess_dx11.dll", "XeSS (DX11)", "intel", "Intel"),
-    family("libxess_fg.dll", "XeSS Frame Generation", "intel", "Intel"),
-    family("libxell.dll", "Xe Low Latency", "intel", "Intel"),
+    family("libxess.dll", "XeSS Super Resolution", "intel", "Intel Corporation"),
+    family("libxess_dx11.dll", "XeSS (DX11)", "intel", "Intel Corporation"),
+    family("libxess_fg.dll", "XeSS Frame Generation", "intel", "Intel Corporation"),
+    family("libxell.dll", "Xe Low Latency", "intel", "Intel Corporation"),
 ];
 
 pub fn family_for(file_name: &str) -> Option<&'static Family> {

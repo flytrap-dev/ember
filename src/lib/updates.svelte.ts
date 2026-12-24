@@ -4,6 +4,9 @@ import { check, type Update } from "@tauri-apps/plugin-updater";
 import { api } from "./api";
 import { app, confirmDialog, toast } from "./state.svelte";
 
+const CHECK_TIMEOUT_MS = 20000;
+const RETRY_DELAY_MS = 2000;
+
 type Status = "idle" | "checking" | "current" | "available" | "downloading" | "failed";
 
 export const updates = $state({
@@ -20,7 +23,10 @@ export async function checkForUpdates(quiet = false): Promise<void> {
   if (updates.status === "checking" || updates.status === "downloading") return;
   updates.status = "checking";
   try {
-    found = await check({ timeout: 20000 });
+    found = await check({ timeout: CHECK_TIMEOUT_MS }).catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      return check({ timeout: CHECK_TIMEOUT_MS });
+    });
     updates.version = found?.version ?? "";
     updates.notes = found?.body ?? "";
     updates.status = found ? "available" : "current";

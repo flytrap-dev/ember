@@ -62,6 +62,10 @@ fn is_supported(path: &str) -> bool {
     family_for(file_name).is_some() && !EXCLUDED_PATHS.iter().any(|part| lower.contains(part))
 }
 
+fn is_hash(sha: &str) -> bool {
+    sha.len() == 40 && sha.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
 pub fn load(data_dir: &Path) -> Vec<Release> {
     let bundled: Vec<Release> = serde_json::from_str(BUNDLED).unwrap_or_default();
     let extra: Vec<Release> = read_json(&data_dir.join("catalog-extra.json")).unwrap_or_default();
@@ -69,7 +73,7 @@ pub fn load(data_dir: &Path) -> Vec<Release> {
     let mut releases: Vec<Release> = bundled
         .into_iter()
         .chain(extra)
-        .filter(|release| is_supported(&release.path))
+        .filter(|release| is_supported(&release.path) && is_hash(&release.sha))
         .filter(|release| seen.insert(format!("{}{}", release.file_name(), release.sha)))
         .collect();
     releases.sort_by_key(|release| std::cmp::Reverse(version_key(&release.tag)));
@@ -142,6 +146,15 @@ mod tests {
         }
         let newest = releases.iter().find(|r| r.file_name() == "nvngx_dlss.dll").unwrap();
         assert_eq!(newest.tag, "v310.9.16");
+    }
+
+    #[test]
+    fn ignores_entries_with_a_path_as_their_hash() {
+        let dir = tempfile::tempdir().unwrap();
+        let bundled = load(dir.path());
+        let bad = Release { sha: "C:\\Some\\App\\foo".into(), ..bundled[0].clone() };
+        write_json(&dir.path().join("catalog-extra.json"), &vec![bad]).unwrap();
+        assert_eq!(load(dir.path()).len(), bundled.len());
     }
 
     #[test]

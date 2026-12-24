@@ -1,5 +1,5 @@
 use super::blob_hash;
-use crate::config::{explain_io, read_json, write_atomic, write_json};
+use crate::config::{copy_file, explain_io, read_json, write_atomic, write_json};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::fs;
@@ -8,7 +8,8 @@ use walkdir::WalkDir;
 
 const RESHADE: &str = "dxgi.dll";
 const PACK: [&str; 3] = ["nvngx_dlssnr.dll", "renodx-dlss5.addon64", RESHADE];
-const CONFLICTS: [&str; 5] = [PACK[0], PACK[1], PACK[2], "renodx-dlss.addon64", "ReShade.ini"];
+const CONFLICTS: [&str; 6] =
+    [PACK[0], PACK[1], PACK[2], "renodx-dlss.addon64", "ReShade.ini", "ReShadePreset.ini"];
 const LEFTOVERS: [&str; 3] = ["ReShade.ini", "ReShade.log", "ReShadePreset.ini"];
 const SETTINGS: &[u8] = b"[OVERLAY]\r\nTutorialProgress=4\r\n";
 const RESHADE_MARKER: &[u8] = b"crosire's ReShade";
@@ -42,13 +43,7 @@ fn hash(path: &Path) -> Result<String, String> {
 }
 
 fn copy(source: &Path, target: &Path) -> Result<(), String> {
-    let mut partial = target.as_os_str().to_owned();
-    partial.push(".ember-tmp");
-    let partial = PathBuf::from(partial);
-    fs::copy(source, &partial).and_then(|_| fs::rename(&partial, target)).map_err(|error| {
-        let _ = fs::remove_file(&partial);
-        explain_io(target, &error)
-    })
+    copy_file(source, target).map_err(|error| explain_io(target, &error))
 }
 
 fn delete(path: &Path) -> Result<(), String> {
@@ -215,6 +210,15 @@ mod tests {
         assert!(remove(&game).is_err());
         assert_eq!(fs::read_to_string(game.join(RESHADE)).unwrap(), "another mod");
         assert_eq!(fixture.game_files(), 2);
+    }
+
+    #[test]
+    fn keeps_an_existing_preset() {
+        let fixture = Fixture::new().ready();
+        let preset = fixture.path("game\\ReShadePreset.ini");
+        fs::write(&preset, "mine").unwrap();
+        assert!(install(&fixture.path("pack"), &fixture.path("game")).is_err());
+        assert_eq!(fs::read_to_string(&preset).unwrap(), "mine");
     }
 
     #[test]

@@ -2,7 +2,7 @@ use super::catalog::{self, Release};
 use super::{blob_hash, family_for, family_rank, format_version};
 use crate::config::{explain_io, read_json, write_json};
 use crate::http;
-use crate::winsys::{file_version, trusted_signer};
+use crate::winsys::{file_version, trusted_signer, Revocation};
 use serde::{Deserialize, Serialize};
 use std::fs::{self, File};
 use std::io::{Read, Write};
@@ -99,7 +99,7 @@ impl Library {
         fs::create_dir_all(self.folder()).map_err(|error| error.to_string())?;
         let partial = destination.with_extension("part");
         let result = fetch(&release, &partial, on_progress)
-            .and_then(|_| verify(&partial, release.file_name(), &release.sha))
+            .and_then(|_| verify(&partial, release.file_name(), &release.sha, Revocation::Skip))
             .and_then(|_| {
                 fs::rename(&partial, &destination).map_err(|error| explain_io(&destination, &error))
             });
@@ -118,7 +118,7 @@ impl Library {
         let destination = self.file(&sha);
         let partial = destination.with_extension("part");
         fs::copy(source, &partial).map_err(|error| explain_io(source, &error))?;
-        if let Err(error) = verify(&partial, family.file_name, &sha) {
+        if let Err(error) = verify(&partial, family.file_name, &sha, Revocation::Check) {
             let _ = fs::remove_file(&partial);
             return Err(error);
         }
@@ -163,7 +163,7 @@ impl Library {
         if !file.is_file() {
             return Err("Download this version first".into());
         }
-        verify(&file, file_name, sha)?;
+        verify(&file, file_name, sha, Revocation::Skip)?;
         Ok(file)
     }
 }
@@ -185,14 +185,21 @@ fn fetch(release: &Release, partial: &Path, on_progress: impl Fn(u64, u64)) -> R
     Ok(())
 }
 
-fn verify(file: &Path, file_name: &str, sha: &str) -> Result<(), String> {
+fn signed_by(signer: &str, expected: &str) -> bool {
+    signer.to_lowercase().starts_with(&expected.to_lowercase())
+}
+
+fn verify(file: &Path, file_name: &str, sha: &str, revocation: Revocation) -> Result<(), String> {
     let actual = blob_hash(file).map_err(|error| explain_io(file, &error))?;
     if actual != sha {
         return Err(format!("{file_name} failed its integrity check"));
     }
     let family = family_for(file_name).ok_or("Unsupported DLL")?;
-    let signer = trusted_signer(file).ok_or_else(|| format!("{file_name} has no valid signature"))?;
-    if !signer.to_lowercase().contains(&family.signer.to_lowercase()) {
+    let signer = trusted_signer(file, revocation).ok_or_else(|| match revocation {
+        Revocation::Check => format!("{file_name} has no valid signature, or Windows couldn't check it online"),
+        Revocation::Skip => format!("{file_name} has no valid signature"),
+    })?;
+    if !signed_by(&signer, family.signer) {
         return Err(format!("{file_name} is signed by {signer}, expected {}", family.signer));
     }
     Ok(())
@@ -203,6 +210,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn similar_company_names_are_not_accepted() {
+        assert!(signed_by("NVIDIA Corporation", "NVIDIA Corporation"));
+        assert!(signed_by("Advanced Micro Devices, Inc.", "Advanced Micro Devices"));
+        assert!(!signed_by("Intelligent Systems Ltd", "Intel Corporation"));
+        assert!(!signed_by("Not NVIDIA Corporation", "NVIDIA Corporation"));
+    }
+
+    #[test]
     #[ignore = "downloads official DLLs"]
     fn downloads_and_verifies_each_vendor() {
         let dir = tempfile::tempdir().unwrap();
@@ -211,7 +226,7 @@ mod tests {
             let entry = library.entries().into_iter().find(|entry| entry.file_name == file_name).unwrap();
             library.download(&entry.sha, |_, _| {}).unwrap();
             let file = library.verified_file(&entry.sha, file_name).unwrap();
-            println!("{file_name} {} {:?} {:?}", entry.version, file_version(&file), trusted_signer(&file));
+            println!("{file_name} {} {:?} {:?}", entry.version, file_version(&file), trusted_signer(&file, Revocation::Check));
         }
         let nvidia = library.entries().into_iter().find(|entry| entry.file_name == "nvngx_dlssg.dll").unwrap();
         assert!(library.verified_file(&nvidia.sha, "nvngx_dlss.dll").is_err());

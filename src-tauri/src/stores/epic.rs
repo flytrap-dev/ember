@@ -1,3 +1,5 @@
+use super::inside;
+use crate::http::encode_component;
 use crate::model::{Game, LaunchTarget, Store};
 use serde::Deserialize;
 use std::fs;
@@ -38,7 +40,7 @@ fn to_game(manifest: Manifest) -> Game {
     let app_path = [&manifest.catalog_namespace, &manifest.catalog_item_id, &manifest.app_name]
         .iter()
         .filter(|part| !part.is_empty())
-        .map(|part| part.as_str())
+        .map(|part| encode_component(part))
         .collect::<Vec<_>>()
         .join("%3A");
     let uri = format!("com.epicgames.launcher://apps/{app_path}?action=launch&silent=true");
@@ -48,9 +50,9 @@ fn to_game(manifest: Manifest) -> Game {
     } else {
         manifest.catalog_item_id
     };
-    let exe = install_dir.join(manifest.launch_executable.replace('/', "\\"));
+    let exe = inside(&install_dir, &manifest.launch_executable);
     let mut game = Game::new(Store::Epic, app_id, manifest.display_name, install_dir, LaunchTarget::Uri(uri));
-    game.exe = exe.is_file().then_some(exe);
+    game.exe = exe.filter(|exe| exe.is_file());
     game.size_bytes = Some(manifest.install_size).filter(|size| *size > 0);
     game
 }

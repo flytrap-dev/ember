@@ -1,6 +1,6 @@
 use super::catalog::Release;
 use super::{blob_hash, family_for, format_version};
-use crate::config::{explain_io, read_json, write_json};
+use crate::config::{copy_file, explain_io, read_json, write_json};
 use crate::winsys::file_version;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -102,13 +102,7 @@ fn replace(target: &Path, source: &Path, source_sha: &str) -> Result<(), String>
     let mut record = match active_record(target) {
         Some(record) => record,
         None => {
-            let pending = sibling(target, ".ember-tmp");
-            fs::copy(target, &pending)
-                .and_then(|_| fs::rename(&pending, &backup))
-                .map_err(|error| {
-                    let _ = fs::remove_file(&pending);
-                    explain_io(target, &error)
-                })?;
+            copy_file(target, &backup).map_err(|error| explain_io(target, &error))?;
             SwapRecord {
                 original_version: file_version(target).map(format_version),
                 applied: Vec::new(),
@@ -120,13 +114,7 @@ fn replace(target: &Path, source: &Path, source_sha: &str) -> Result<(), String>
     }
     write_json(&record_file(target), &record)?;
 
-    let incoming = sibling(target, ".ember-tmp");
-    fs::copy(source, &incoming)
-        .and_then(|_| fs::rename(&incoming, target))
-        .map_err(|error| {
-            let _ = fs::remove_file(&incoming);
-            explain_io(target, &error)
-        })
+    copy_file(source, target).map_err(|error| explain_io(target, &error))
 }
 
 pub fn check_compatible(target: &InstalledDll) -> Result<(), String> {

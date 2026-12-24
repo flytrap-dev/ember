@@ -2,6 +2,7 @@ use serde::de::DeserializeOwned;
 use std::io::Read;
 use std::sync::LazyLock;
 use std::time::Duration;
+use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
 use ureq::Agent;
 
 const USER_AGENT: &str = "ember-launcher";
@@ -11,6 +12,12 @@ static AGENT: LazyLock<Agent> = LazyLock::new(|| {
     Agent::config_builder()
         .user_agent(USER_AGENT)
         .https_only(true)
+        .tls_config(
+            TlsConfig::builder()
+                .provider(TlsProvider::NativeTls)
+                .root_certs(RootCerts::PlatformVerifier)
+                .build(),
+        )
         .timeout_connect(Some(Duration::from_secs(10)))
         .timeout_recv_response(Some(Duration::from_secs(20)))
         .build()

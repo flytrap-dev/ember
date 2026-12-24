@@ -11,7 +11,7 @@ use windows::Win32::Security::Cryptography::{CertGetNameStringW, CERT_NAME_SIMPL
 use windows::Win32::Security::WinTrust::{
     WTHelperGetProvSignerFromChain, WTHelperProvDataFromStateData, WinVerifyTrust,
     WINTRUST_ACTION_GENERIC_VERIFY_V2, WINTRUST_DATA, WINTRUST_DATA_0, WINTRUST_FILE_INFO,
-    WTD_CHOICE_FILE, WTD_REVOKE_NONE, WTD_STATEACTION_CLOSE, WTD_STATEACTION_VERIFY, WTD_UI_NONE,
+    WTD_CHOICE_FILE, WTD_REVOKE_NONE, WTD_REVOKE_WHOLECHAIN, WTD_STATEACTION_CLOSE, WTD_STATEACTION_VERIFY, WTD_UI_NONE,
 };
 use windows::Win32::Storage::FileSystem::{
     GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW, VS_FIXEDFILEINFO,
@@ -19,7 +19,7 @@ use windows::Win32::Storage::FileSystem::{
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
 use windows::Win32::UI::Shell::{SHDefExtractIconW, ShellExecuteW};
 use windows::Win32::UI::WindowsAndMessaging::{
-    DestroyIcon, GetIconInfo, HICON, ICONINFO, SW_SHOWNORMAL,
+    DestroyIcon, GetIconInfo, MessageBoxW, HICON, ICONINFO, MB_ICONERROR, SW_SHOWNORMAL,
 };
 
 fn wide(value: impl AsRef<OsStr>) -> Vec<u16> {
@@ -38,6 +38,13 @@ pub fn system_function(library: &str, name: &CStr) -> Option<*const c_void> {
     unsafe {
         let module = LoadLibraryExW(PCWSTR(library.as_ptr()), None, LOAD_LIBRARY_SEARCH_SYSTEM32).ok()?;
         GetProcAddress(module, PCSTR(name.as_ptr().cast())).map(|function| function as *const c_void)
+    }
+}
+
+pub fn show_error(text: &str) {
+    let (text, title) = (wide(text), wide("Ember"));
+    unsafe {
+        MessageBoxW(None, PCWSTR(text.as_ptr()), PCWSTR(title.as_ptr()), MB_ICONERROR);
     }
 }
 
@@ -104,7 +111,13 @@ unsafe fn signer_from_state(state: HANDLE) -> Option<String> {
     Some(String::from_utf16_lossy(&buffer[..(length as usize).saturating_sub(1)]))
 }
 
-pub fn trusted_signer(path: &Path) -> Option<String> {
+#[derive(Clone, Copy)]
+pub enum Revocation {
+    Check,
+    Skip,
+}
+
+pub fn trusted_signer(path: &Path, revocation: Revocation) -> Option<String> {
     let name = wide(path);
     let mut file = WINTRUST_FILE_INFO {
         cbStruct: size_of::<WINTRUST_FILE_INFO>() as u32,
@@ -114,7 +127,10 @@ pub fn trusted_signer(path: &Path) -> Option<String> {
     let mut data = WINTRUST_DATA {
         cbStruct: size_of::<WINTRUST_DATA>() as u32,
         dwUIChoice: WTD_UI_NONE,
-        fdwRevocationChecks: WTD_REVOKE_NONE,
+        fdwRevocationChecks: match revocation {
+            Revocation::Check => WTD_REVOKE_WHOLECHAIN,
+            Revocation::Skip => WTD_REVOKE_NONE,
+        },
         dwUnionChoice: WTD_CHOICE_FILE,
         Anonymous: WINTRUST_DATA_0 { pFile: &mut file },
         dwStateAction: WTD_STATEACTION_VERIFY,

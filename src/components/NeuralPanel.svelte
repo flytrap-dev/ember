@@ -60,7 +60,7 @@
     const { id } = game;
     const accepted = await confirmDialog(
       `Add DLSS 5 to ${game.name}?`,
-      "These files are community mods. NVIDIA has not signed them and Ember cannot tell whether they are safe. Use them only in single player. Ember adds them next to the game and can remove them again.",
+      "These files are community mods. None of them has a valid NVIDIA signature, and Ember cannot tell whether they are safe. Use them only in single player. Ember adds them next to the game and can remove them again.",
       "Add DLSS 5",
     );
     if (accepted) await change(() => api.installNeural(id), "DLSS 5 added. Turn on DLSS or DLAA in the game");

@@ -1,3 +1,4 @@
+use super::inside;
 use crate::model::{Game, LaunchTarget, Store};
 use crate::text::decode;
 use sha2::{Digest, Sha256};
@@ -18,6 +19,10 @@ fn publisher_hash(publisher: &str) -> String {
         .collect()
 }
 
+fn is_app_id(id: &str) -> bool {
+    id.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
+}
+
 fn library_folders() -> Vec<PathBuf> {
     (b'C'..=b'Z')
         .map(|letter| PathBuf::from(format!("{}:\\", letter as char)))
@@ -25,13 +30,13 @@ fn library_folders() -> Vec<PathBuf> {
             let custom = fs::read(drive.join(".GamingRoot"))
                 .ok()
                 .filter(|bytes| bytes.len() > 8 && bytes.starts_with(b"RGBX"))
-                .map(|bytes| {
+                .and_then(|bytes| {
                     let units: Vec<u16> = bytes[8..]
                         .chunks_exact(2)
                         .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
                         .take_while(|unit| *unit != 0)
                         .collect();
-                    drive.join(String::from_utf16_lossy(&units))
+                    inside(&drive, &String::from_utf16_lossy(&units))
                 });
             Some(custom.unwrap_or_else(|| drive.join("XboxGames"))).filter(|dir| dir.is_dir())
         })
@@ -49,6 +54,9 @@ fn read_game(folder: &Path) -> Option<Game> {
     let family = format!("{package}_{}", publisher_hash(identity.attribute("Publisher")?));
     let executable = find("Executable");
     let app = executable.and_then(|node| node.attribute("Id")).unwrap_or("Game");
+    if ![package, app].iter().all(|id| is_app_id(id)) {
+        return None;
+    }
     let name = find("ShellVisuals")
         .and_then(|node| node.attribute("DefaultDisplayName"))
         .filter(|name| !name.starts_with("ms-resource"))
@@ -59,7 +67,7 @@ fn read_game(folder: &Path) -> Option<Game> {
     let mut game = Game::new(Store::Xbox, package, name, content.clone(), uri);
     game.exe = executable
         .and_then(|node| node.attribute("Name"))
-        .map(|exe| content.join(exe))
+        .and_then(|exe| inside(&content, exe))
         .filter(|exe| exe.is_file());
     Some(game)
 }

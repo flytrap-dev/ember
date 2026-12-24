@@ -261,7 +261,7 @@ Function UiInit
   StrCpy $WantDesktop 1
   StrCpy $WantStartMenu 1
   StrCpy $HadStartup 0
-  ReadRegStr $0 HKCU "${RUNKEY}" "${PRODUCTNAME}"
+  ReadRegStr $0 HKCU "${RUNKEY}" "${BUNDLEID}"
   ${If} $0 != ""
     StrCpy $HadStartup 1
   ${EndIf}
@@ -501,6 +501,11 @@ Function OptionsLeave
     MessageBox MB_ICONEXCLAMATION "Choose a folder on one of your drives, like C:\Games\Ember."
     Abort
   ${EndIf}
+  ${If} ${FileExists} "$R0\uninstall.exe"
+  ${AndIfNot} ${FileExists} "$R0\${MAINBINARYNAME}.exe"
+    MessageBox MB_ICONEXCLAMATION "Another program is installed in this folder. Choose a different one."
+    Abort
+  ${EndIf}
   StrCpy $INSTDIR $R0
 
   StrCpy $R5 1
@@ -555,12 +560,12 @@ Function ApplyOptions
     !insertmacro DropShortcut "$DESKTOP\${PRODUCTNAME}.lnk"
   ${EndIf}
   ${If} $WantStartup = 1
-    WriteRegStr HKCU "${RUNKEY}" "${PRODUCTNAME}" '"$INSTDIR\${MAINBINARYNAME}.exe" --tray'
+    WriteRegStr HKCU "${RUNKEY}" "${BUNDLEID}" '"$INSTDIR\${MAINBINARYNAME}.exe" --tray'
     ${If} $HadStartup = 0
-      DeleteRegValue HKCU "${APPROVEDKEY}" "${PRODUCTNAME}"
+      DeleteRegValue HKCU "${APPROVEDKEY}" "${BUNDLEID}"
     ${EndIf}
   ${Else}
-    DeleteRegValue HKCU "${RUNKEY}" "${PRODUCTNAME}"
+    DeleteRegValue HKCU "${RUNKEY}" "${BUNDLEID}"
   ${EndIf}
 FunctionEnd
 

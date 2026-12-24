@@ -1,11 +1,14 @@
 use crate::commands::AppState;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, State, Window, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindowBuilder, Window, WindowEvent};
 
 const START_HIDDEN: &str = "--tray";
 const CHECK_UPDATES: &str = "--check-updates";
+const WINDOW_WAIT: Duration = Duration::from_secs(15);
+const WINDOW_RETRY: Duration = Duration::from_millis(250);
 
 #[derive(Default)]
 pub struct UpdateRequest(AtomicBool);
@@ -13,6 +16,18 @@ pub struct UpdateRequest(AtomicBool);
 #[tauri::command]
 pub fn take_update_request(request: State<UpdateRequest>) -> bool {
     request.0.swap(false, Ordering::SeqCst)
+}
+
+pub fn create_window(app: &AppHandle) -> tauri::Result<()> {
+    let config = app.config().app.windows[0].clone();
+    let deadline = Instant::now() + WINDOW_WAIT;
+    loop {
+        match WebviewWindowBuilder::from_config(app, &config)?.build() {
+            Ok(_) => return Ok(()),
+            Err(error) if Instant::now() > deadline => return Err(error),
+            Err(_) => std::thread::sleep(WINDOW_RETRY),
+        }
+    }
 }
 
 fn show(app: &AppHandle) {

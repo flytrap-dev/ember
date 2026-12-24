@@ -25,14 +25,21 @@ run("git", ["fetch", "--tags", "origin"]);
 if (run("git", ["rev-parse", "HEAD"]) !== run("git", ["rev-parse", "origin/main"])) stop("Push main first");
 if (run("git", ["tag", "--list", tag])) stop(`${tag} is already released. Raise the version first`);
 
-const signing = { TAURI_SIGNING_PRIVATE_KEY: readFileSync(key, "utf8").trim(), TAURI_SIGNING_PRIVATE_KEY_PASSWORD: process.env.EMBER_SIGNING_PASSWORD ?? "" };
-execFileSync(process.execPath, ["node_modules/@tauri-apps/cli/tauri.js", "build", "--config", JSON.stringify({ bundle: { createUpdaterArtifacts: true } })], {
+const home = homedir();
+const flags = [`--remap-path-prefix=${home}=~`, `--remap-path-prefix=${process.cwd()}=ember`];
+const tauri = "node_modules/@tauri-apps/cli/tauri.js";
+execFileSync(process.execPath, [tauri, "build"], {
   stdio: "inherit",
-  env: { ...process.env, ...signing },
+  env: { ...process.env, CARGO_ENCODED_RUSTFLAGS: flags.join("\x1f") },
 });
 
 const built = `src-tauri/target/release/bundle/nsis/Ember_${version}_x64-setup.exe`;
 const output = "src-tauri/target/release/publish";
+const program = readFileSync("src-tauri/target/release/ember-launcher.exe").toString("latin1").toLowerCase();
+for (const trace of [home, home.replaceAll("\\", "/"), ...run("git", ["config", "--get-all", "user.email"]).split(/\r?\n/)]) {
+  if (program.includes(trace.toLowerCase())) stop("The app still contains a personal path or address. Nothing was published.");
+}
+run(process.execPath, [tauri, "signer", "sign", "--private-key-path", key, "--password", process.env.EMBER_SIGNING_PASSWORD ?? "", built]);
 mkdirSync(output, { recursive: true });
 copyFileSync(built, `${output}/Ember-setup.exe`);
 writeFileSync(

@@ -1,4 +1,4 @@
-use super::registry;
+use super::{inside, registry};
 use crate::model::{Game, LaunchTarget, Store};
 use crate::text::decode;
 use std::collections::HashSet;
@@ -29,8 +29,8 @@ fn parse_installer_data(source: &str, install_dir: &Path) -> Option<InstallerDat
     let exe = nodes()
         .filter(|node| node.tag_name().name() == "filePath")
         .filter_map(|node| node.text())
-        .map(|path| path.rsplit(']').next().unwrap_or(path).trim().trim_start_matches('\\'))
-        .map(|relative| install_dir.join(relative))
+        .map(|path| path.rsplit(']').next().unwrap_or(path).trim())
+        .filter_map(|relative| inside(install_dir, relative))
         .find(|exe| exe.is_file());
     Some(InstallerData {
         title: english_title.or_else(|| text_of("gameTitle")),

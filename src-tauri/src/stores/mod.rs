@@ -14,6 +14,15 @@ pub use epic::data_dir as epic_data_dir;
 use crate::inspect;
 use crate::model::Game;
 use std::collections::HashSet;
+use std::path::{Component, Path, PathBuf};
+
+fn inside(folder: &Path, relative: &str) -> Option<PathBuf> {
+    let relative = relative.trim_start_matches(['\\', '/']);
+    let stays = Path::new(relative)
+        .components()
+        .all(|part| matches!(part, Component::Normal(_) | Component::CurDir));
+    (stays && !relative.is_empty()).then(|| folder.join(relative.replace('/', "\\")))
+}
 
 fn install_key(game: &Game) -> String {
     game.install_dir
@@ -60,4 +69,23 @@ pub fn scan_all(manual: Vec<Game>) -> Vec<Game> {
     });
     games.sort_by_key(|game| game.name.to_lowercase());
     games
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn game_files_must_stay_in_the_game_folder() {
+        let game = Path::new("C:\\Games\\X");
+        assert_eq!(inside(game, "bin/x.exe"), Some(game.join("bin\\x.exe")));
+        assert_eq!(inside(game, "\\x.exe"), Some(game.join("x.exe")));
+        assert!(inside(game, ".\\x.exe").is_some());
+        for path in ["\\\\evil\\share\\x.exe", "//evil/share/x.exe"] {
+            assert!(inside(game, path).is_some_and(|exe| exe.starts_with(game)));
+        }
+        for path in ["C:\\x.exe", "C:x.exe", "..\\x.exe", "bin\\..\\..\\x.exe", "", "\\C:\\x.exe"] {
+            assert_eq!(inside(game, path), None, "{path}");
+        }
+    }
 }

@@ -1,8 +1,10 @@
 use crate::model::{Game, LaunchTarget, Store};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::fs;
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
 #[serde(rename_all = "lowercase")]
@@ -61,16 +63,25 @@ pub fn read_json<T: DeserializeOwned>(path: &Path) -> Option<T> {
     serde_json::from_slice(&fs::read(path).ok()?).ok()
 }
 
-pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    let mut temporary = path.as_os_str().to_owned();
-    temporary.push(".ember-tmp");
-    let temporary = PathBuf::from(temporary);
-    fs::write(&temporary, bytes)
-        .and_then(|_| fs::rename(&temporary, path))
-        .map_err(|error| {
-            let _ = fs::remove_file(&temporary);
-            explain_io(path, &error)
-        })
+fn place(target: &Path, content: &mut impl Read, modified: Option<SystemTime>) -> io::Result<()> {
+    let folder = target.parent().ok_or(io::ErrorKind::InvalidInput)?;
+    let create = |path: &Path| OpenOptions::new().write(true).create_new(true).open(path);
+    let mut pending = tempfile::Builder::new().prefix(".ember-").suffix(".tmp").make_in(folder, create)?;
+    io::copy(content, pending.as_file_mut())?;
+    if let Some(modified) = modified {
+        pending.as_file().set_modified(modified)?;
+    }
+    fs::rename(pending.into_temp_path(), target)
+}
+
+pub fn copy_file(source: &Path, target: &Path) -> io::Result<()> {
+    let mut content = File::open(source)?;
+    let modified = content.metadata()?.modified().ok();
+    place(target, &mut content, modified)
+}
+
+pub fn write_atomic(path: &Path, mut bytes: &[u8]) -> Result<(), String> {
+    place(path, &mut bytes, None).map_err(|error| explain_io(path, &error))
 }
 
 pub fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
