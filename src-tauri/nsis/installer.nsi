@@ -246,13 +246,7 @@ Function .onInit
   ${If} ${Silent}
   ${OrIf} $PassiveMode = 1
   ${OrIf} $UpdateMode = 1
-    ; Compare with the same installation the reinstall page would: a WiX one first
-    Call FindWixInstall
-    ${If} $WixSearchResult != ""
-      ReadRegStr $ExistingVersion HKLM "$WixSearchResult" "DisplayVersion"
-    ${Else}
-      ReadRegStr $ExistingVersion SHCTX "${UNINSTKEY}" "DisplayVersion"
-    ${EndIf}
+    ReadRegStr $ExistingVersion SHCTX "${UNINSTKEY}" "DisplayVersion"
     nsis_tauri_utils::SemverCompare "${VERSION}" $ExistingVersion
     Pop $VersionCompareResult
     ; If downgrading
