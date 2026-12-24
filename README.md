@@ -41,3 +41,14 @@ A Windows game launcher built with Tauri 2, Rust and Svelte. It finds installed 
 | `/S` | Install silently |
 | `/NS` | Skip the shortcuts |
 | `/D=C:\Path` | Choose the folder. Must be the last flag |
+
+Running the installer again when Ember is already installed offers to repair, update or uninstall it.
+
+## Releases
+
+Ember checks the latest GitHub release when it starts, from the tray menu, and from Settings. It installs an update only if the signature matches the public key in `src-tauri/tauri.conf.json`.
+
+1. Raise `version` in `package.json` and `src-tauri/Cargo.toml`, then commit and push to `main`.
+2. Run `npm run release -- "What changed"`. It builds, signs and publishes the installer and `latest.json`.
+
+The private key is read from `~/.tauri/ember.key`, or from the path in `EMBER_SIGNING_KEY`. Keep a backup: without it, installed copies cannot be updated. Set `EMBER_DRY_RUN=1` to build without publishing.

@@ -9,6 +9,7 @@ mod quality;
 mod running;
 mod stores;
 mod text;
+mod tray;
 mod upscalers;
 mod vdf;
 mod winsys;
@@ -17,12 +18,10 @@ use tauri::Manager;
 
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            tray::open_with(app, &args);
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let state = commands::AppState::new(app.handle())?;
@@ -32,9 +31,16 @@ pub fn run() {
                 scope.allow_directory(steam.join("appcache\\librarycache"), true)?;
             }
             app.manage(state);
+            app.manage(tray::UpdateRequest::default());
+            tray::build(app.handle())?;
+            tray::open_with(app.handle(), &std::env::args().collect::<Vec<_>>());
             Ok(())
         })
+        .on_window_event(tray::on_window_event)
         .invoke_handler(tauri::generate_handler![
+            tray::take_update_request,
+            commands::quit_on_close,
+            commands::set_quit_on_close,
             commands::list_games,
             commands::all_options,
             commands::save_options,

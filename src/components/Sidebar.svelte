@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from "../lib/state.svelte";
-  import { glide } from "../lib/motion.svelte";
+  import { arrive, glide } from "../lib/motion.svelte";
+  import { updates } from "../lib/updates.svelte";
   import type { Route } from "../lib/types";
   import Icon, { type IconName } from "./Icon.svelte";
 
@@ -46,6 +47,12 @@
     {#each main as item (item.page)}{@render link(item)}{/each}
   </nav>
   <div class="bottom">
+    {#if updates.status === "available"}
+      <button class="link update" in:arrive onclick={() => (app.route = { page: "settings" })}>
+        <Icon name="download" size={19} />
+        Update to {updates.version}
+      </button>
+    {/if}
     <button class="link add" onclick={() => (app.addingGame = true)}>
       <span class="plus"><Icon name="plus" size={13} /></span>
       Add a game
@@ -94,6 +101,7 @@
     background: var(--accent);
     box-shadow: 0 0 18px 2px rgb(255 106 43 / 0.55);
   }
+  .update, .update:hover { color: var(--accent-bright); font-weight: 500; }
   .bottom { margin-top: auto; display: grid; gap: 4px; }
   .plus { width: 22px; height: 22px; margin: 0 -1.5px; border-radius: 7px; display: grid; place-items: center; background: rgb(255 106 43 / 0.17); color: var(--accent-bright); transition: background var(--base), color var(--base), scale var(--base) var(--ease-spring); }
   .plus :global(.icon) { transition: rotate var(--base) var(--ease-spring); }

@@ -54,6 +54,7 @@ impl ManualGame {
 pub struct Config {
     pub manual_games: Vec<ManualGame>,
     pub options: BTreeMap<String, GameOptions>,
+    pub quit_on_close: bool,
 }
 
 pub fn read_json<T: DeserializeOwned>(path: &Path) -> Option<T> {

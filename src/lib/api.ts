@@ -2,6 +2,9 @@ import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type { Art, Game, GameModels, GameOptions, InstalledDll, LibraryEntry, NeuralStatus, QualityReport } from "./types";
 
 export const api = {
+  takeUpdateRequest: () => invoke<boolean>("take_update_request"),
+  quitOnClose: () => invoke<boolean>("quit_on_close"),
+  setQuitOnClose: (quit: boolean) => invoke<void>("set_quit_on_close", { quit }),
   listGames: () => invoke<Game[]>("list_games"),
   allOptions: () => invoke<Record<string, GameOptions>>("all_options"),
   saveOptions: (id: string, options: GameOptions) => invoke<void>("save_options", { id, options }),

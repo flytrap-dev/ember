@@ -47,6 +47,10 @@ impl AppState {
         })
     }
 
+    pub fn quits_on_close(&self) -> bool {
+        lock(&self.config).quit_on_close
+    }
+
     fn game(&self, id: &str) -> Reply<Game> {
         lock(&self.games)
             .iter()
@@ -97,6 +101,16 @@ pub fn list_games(state: State<AppState>) -> Vec<Game> {
     let games = stores::scan_all(manual);
     *lock(&state.games) = games.clone();
     games
+}
+
+#[tauri::command]
+pub fn quit_on_close(state: State<AppState>) -> bool {
+    state.quits_on_close()
+}
+
+#[tauri::command(async)]
+pub fn set_quit_on_close(state: State<AppState>, quit: bool) -> Reply<()> {
+    state.update_config(|config| config.quit_on_close = quit)
 }
 
 #[tauri::command]

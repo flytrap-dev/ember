@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as brands from "simple-icons";
 import { defineConfig, type Plugin } from "vite";
@@ -31,8 +31,6 @@ function release(): Plugin {
     SIZE: `${(bytes.length / 1024 / 1024).toFixed(1)} MB`,
     SHA256: createHash("sha256").update(bytes).digest("hex"),
   };
-  mkdirSync(`${root}public/download`, { recursive: true });
-  copyFileSync(installer, `${root}public/download/Ember-setup.exe`);
   return {
     name: "ember-release",
     transformIndexHtml: {

@@ -47,6 +47,10 @@ Var WantStartup
 Var HadStartup
 Var Found
 Var Verb
+Var Action
+Var RepairRadio
+Var CheckRadio
+Var UninstallRadio
 
 !macro Px out value
   IntOp ${out} ${value} * $Dpi
@@ -226,6 +230,7 @@ ShowInstDetails hide
 ShowUninstDetails hide
 AutoCloseWindow true
 
+Page custom MaintenancePage MaintenanceLeave
 Page custom OptionsPage OptionsLeave
 Page instfiles "" InstallShow
 Page custom FinishPage FinishLeave
@@ -249,6 +254,10 @@ Function UiInit
   ${EndIf}
 
   ReadRegStr $Found SHCTX "${UNINSTKEY}" "DisplayVersion"
+  ${IfNot} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+  ${AndIfNot} ${FileExists} "$INSTDIR\uninstall.exe"
+    StrCpy $Found ""
+  ${EndIf}
   StrCpy $WantDesktop 1
   StrCpy $WantStartMenu 1
   StrCpy $HadStartup 0
@@ -271,7 +280,7 @@ Function UiInit
     ${If} $0 = 1
       StrCpy $Verb "Update"
     ${ElseIf} $0 = 0
-      StrCpy $Verb "Reinstall"
+      StrCpy $Verb "Repair"
     ${EndIf}
   ${EndIf}
 FunctionEnd
@@ -328,7 +337,100 @@ Function PickFolder
   ${NSD_SetText} $PathBox $R0
 FunctionEnd
 
+Function PickedMain
+  Pop $0
+  StrCpy $Action "install"
+  ${If} $Verb == "Repair"
+    ${ButtonText} 1 "Next"
+  ${Else}
+    ${ButtonText} 1 $Verb
+  ${EndIf}
+FunctionEnd
+
+Function PickedCheck
+  Pop $0
+  StrCpy $Action "check"
+  ${ButtonText} 1 "Open Ember"
+FunctionEnd
+
+Function PickedUninstall
+  Pop $0
+  StrCpy $Action "uninstall"
+  ${ButtonText} 1 "Uninstall"
+FunctionEnd
+
+!macro Choice kind out y title detail handler
+  ${Control} ${kind} ${out} 0 ${y} ${W_BODY} 22 "${title}"
+  SendMessage ${out} ${WM_SETFONT} $FontStrong 1
+  SetCtlColors ${out} ${INK} ${PAPER}
+  ${NSD_OnClick} ${out} ${handler}
+  IntOp $R9 ${y} + 23
+  ${Control} Label $0 17 $R9 419 20 "${detail}"
+  SetCtlColors $0 ${MUTED} ${PAPER}
+!macroend
+
+Function MaintenancePage
+  ${If} $PassiveMode = 1
+  ${OrIf} $Found == ""
+    Abort
+  ${EndIf}
+  Call NewPage
+  ${Say} "Ember is already installed" "You have version $Found. What would you like to do?"
+  ${ButtonText} 2 "Cancel"
+  GetDlgItem $0 $HWNDPARENT 3
+  ${Place} $0 -300 414 96 32
+
+  ${If} $Verb == "Update"
+    !insertmacro Choice FirstRadioButton $RepairRadio 8 "Update to version ${VERSION}" "Installs the new version. Your library and settings stay." PickedMain
+    !insertmacro Choice AdditionalRadioButton $UninstallRadio 72 "Uninstall" "Removes Ember from this PC. Your games stay installed." PickedUninstall
+    StrCpy $CheckRadio 0
+  ${Else}
+    ${If} $Verb == "Repair"
+      !insertmacro Choice FirstRadioButton $RepairRadio 8 "Repair" "Puts back Ember's files and shortcuts. Your library and settings stay." PickedMain
+    ${Else}
+      !insertmacro Choice FirstRadioButton $RepairRadio 8 "Go back to version ${VERSION}" "Replaces your newer version with this older one." PickedMain
+    ${EndIf}
+    !insertmacro Choice AdditionalRadioButton $CheckRadio 72 "Check for updates" "Opens Ember and looks for a newer version." PickedCheck
+    !insertmacro Choice AdditionalRadioButton $UninstallRadio 136 "Uninstall" "Removes Ember from this PC. Your games stay installed." PickedUninstall
+  ${EndIf}
+
+  ${If} $Action == "uninstall"
+    StrCpy $1 $UninstallRadio
+  ${ElseIf} $Action == "check"
+    StrCpy $1 $CheckRadio
+  ${Else}
+    StrCpy $1 $RepairRadio
+  ${EndIf}
+  ${NSD_Check} $1
+  ${If} $Action == "uninstall"
+    ${ButtonText} 1 "Uninstall"
+  ${ElseIf} $Action == "check"
+    ${ButtonText} 1 "Open Ember"
+  ${Else}
+    Push 0
+    Call PickedMain
+  ${EndIf}
+  ${NSD_SetFocus} $1
+  nsDialogs::Show
+FunctionEnd
+
+Function MaintenanceLeave
+  ${If} $Action == "check"
+    nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" "--check-updates"
+    Quit
+  ${ElseIf} $Action == "uninstall"
+    ${IfNot} ${FileExists} "$INSTDIR\uninstall.exe"
+      WriteUninstaller "$INSTDIR\uninstall.exe"
+    ${EndIf}
+    Exec '"$INSTDIR\uninstall.exe"'
+    Quit
+  ${EndIf}
+FunctionEnd
+
 Function OptionsPage
+  ${If} $Verb == "Update"
+    Abort
+  ${EndIf}
   ${If} $PassiveMode = 1
     Abort
   ${EndIf}
@@ -351,10 +453,13 @@ Function OptionsPage
     SetCtlColors $SpaceLabel ${MUTED} ${PAPER}
     Call ShowSpace
   ${Else}
-    ${If} $Verb == "Update"
-      ${Say} "Update Ember" "From version $Found to ${VERSION}. Your library and settings stay."
-    ${ElseIf} $Verb == "Reinstall"
-      ${Say} "Reinstall Ember" "Version ${VERSION} is already here. Your library and settings stay."
+    GetDlgItem $0 $HWNDPARENT 3
+    ${Place} $0 ${X_BODY} 414 80 32
+    SendMessage $0 ${WM_SETFONT} $FontBody 1
+    SetCtlColors $0 "" ${PAPER}
+    ${ButtonText} 3 "Back"
+    ${If} $Verb == "Repair"
+      ${Say} "Repair Ember" "Choose which shortcuts Ember should have."
     ${Else}
       ${Say} "Install an older Ember" "You have version $Found. This replaces it with ${VERSION}."
     ${EndIf}
@@ -421,8 +526,12 @@ FunctionEnd
 
 Function InstallShow
   Call ProgressLook
+  GetDlgItem $0 $HWNDPARENT 3
+  ${Place} $0 -300 414 96 32
   ${If} $Verb == "Update"
     ${Say} "Updating Ember" "This takes a few seconds."
+  ${ElseIf} $Verb == "Repair"
+    ${Say} "Repairing Ember" "This takes a few seconds."
   ${Else}
     ${Say} "Installing Ember" "This takes a few seconds."
   ${EndIf}
@@ -446,7 +555,7 @@ Function ApplyOptions
     !insertmacro DropShortcut "$DESKTOP\${PRODUCTNAME}.lnk"
   ${EndIf}
   ${If} $WantStartup = 1
-    WriteRegStr HKCU "${RUNKEY}" "${PRODUCTNAME}" '"$INSTDIR\${MAINBINARYNAME}.exe"'
+    WriteRegStr HKCU "${RUNKEY}" "${PRODUCTNAME}" '"$INSTDIR\${MAINBINARYNAME}.exe" --tray'
     ${If} $HadStartup = 0
       DeleteRegValue HKCU "${APPROVEDKEY}" "${PRODUCTNAME}"
     ${EndIf}

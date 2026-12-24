@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Ember",
-  "version": "0.1.0",
+  "version": "../package.json",
   "identifier": "com.ember.launcher",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -19,6 +19,7 @@
         "minWidth": 1040,
         "minHeight": 700,
         "center": true,
+        "visible": false,
         "decorations": false,
         "shadow": true,
         "backgroundColor": "#0c1015",
@@ -28,6 +29,12 @@
     "security": {
       "csp": "default-src 'self'; img-src 'self' data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost",
       "assetProtocol": { "enable": true, "scope": [] }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU5Qjk4MDYyN0UxMEMzMzEKUldReHd4QitZb0M1NmVZUzNCM0xmbDR1N1VINGZ1bUhFdmg2ODY5c2pIS0ovMG93RThpcVY5NFYK",
+      "endpoints": ["https://github.com/flytrap-dev/ember/releases/latest/download/latest.json"]
     }
   },
   "bundle": {

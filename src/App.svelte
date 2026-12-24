@@ -7,6 +7,7 @@
   import { fileUrl } from "./lib/api";
   import { app, start } from "./lib/state.svelte";
   import { arrive } from "./lib/motion.svelte";
+  import { startUpdates } from "./lib/updates.svelte";
   import GameView from "./views/GameView.svelte";
   import Home from "./views/Home.svelte";
   import Library from "./views/Library.svelte";
@@ -32,7 +33,10 @@
     scroller.scrollTop = 0;
   });
 
-  onMount(start);
+  onMount(() => {
+    void start();
+    void startUpdates();
+  });
 </script>
 
 <div class="ambient" aria-hidden="true">

@@ -1,7 +1,7 @@
 {
   "name": "ember-launcher",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "app": "tauri dev",
     "app:build": "tauri build",
+    "release": "node scripts/release.ts",
     "test": "cargo test --manifest-path src-tauri/Cargo.toml",
     "site": "vite --config site/vite.config.ts",
     "site:build": "vite build --config site/vite.config.ts"
@@ -28,6 +29,7 @@
     "@phosphor-icons/core": "^2.1.1",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
     "simple-icons": "^16.41.0"
   }
 }

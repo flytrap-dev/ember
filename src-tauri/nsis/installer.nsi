@@ -377,8 +377,7 @@ Section Install
   ${EndIf}
 SectionEnd
 
-; Arguments passed with the `/ARGS` flag,
-; forwarded to the app when it is started by the installer
+; Only used to detect the `/R` flag
 Var LaunchArgs
 
 Function .onInstSuccess
@@ -389,8 +388,7 @@ Function .onInstSuccess
     ${GetParameters} $InstallerArgs
     ${GetOptions} $InstallerArgs "/R" $LaunchArgs
     ${IfNot} ${Errors}
-      ${GetOptions} $InstallerArgs "/ARGS" $LaunchArgs
-      nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" "$LaunchArgs"
+      nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
     ${EndIf}
   ${EndIf}
 FunctionEnd
